@@ -1,0 +1,25 @@
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+/app/build/
+*.apk
+*.aab
+*.keystore
+*.jks
+!debug.keystore
+# Release signing secrets - never commit these.
+keystore.properties
+# Environment/secret files
+.env
+*.env
+!keystore.properties.template
+
+# Local Claude Code settings
+.claude/

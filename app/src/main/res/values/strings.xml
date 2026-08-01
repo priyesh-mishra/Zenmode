@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">Zen Mode</string>
+
+    <string name="admin_explanation">Zen Mode uses this to lock the screen when you try to leave a session. It cannot erase data, read your screen, or see anything you do.</string>
+
+    <string name="channel_session_name">Zen session</string>
+    <string name="channel_session_desc">Shown while a Zen session is running.</string>
+
+    <string name="notif_title">Zen Mode active</string>
+</resources>

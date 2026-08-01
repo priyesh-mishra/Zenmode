@@ -1,0 +1,44 @@
+package com.urbanmonk.zenmode.settings
+
+import android.content.Context
+import com.urbanmonk.zenmode.audio.AmbientSound
+import com.urbanmonk.zenmode.ui.wallpaper.ZenWallpaper
+
+/**
+ * User preferences for how a session looks and sounds.
+ *
+ * Kept separate from SessionStore: that file is enforcement state with a
+ * tamper-resistant clock and is cleared when a session ends, whereas these
+ * settings must survive it.
+ */
+class ZenPrefs(context: Context) {
+
+    private val prefs = context.applicationContext
+        .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    /**
+     * Sound defaults to silence. A focus tool that starts making noise the
+     * moment you commit to it is working against the thing it is for; ambience
+     * should be something you reach for, not something you have to turn off.
+     */
+    var sound: AmbientSound
+        get() = AmbientSound.fromId(prefs.getString(KEY_SOUND, null))
+        set(value) = prefs.edit().putString(KEY_SOUND, value.id).apply()
+
+    var wallpaper: ZenWallpaper
+        get() = ZenWallpaper.fromId(prefs.getString(KEY_WALLPAPER, null))
+        set(value) = prefs.edit().putString(KEY_WALLPAPER, value.id).apply()
+
+    /** Last duration chosen on the dial, so it is pre-set next time. */
+    var lastDurationMinutes: Int
+        get() = prefs.getInt(KEY_LAST_DURATION, DEFAULT_DURATION_MINUTES)
+        set(value) = prefs.edit().putInt(KEY_LAST_DURATION, value).apply()
+
+    private companion object {
+        const val PREFS_NAME = "zen_prefs"
+        const val KEY_SOUND = "sound"
+        const val KEY_WALLPAPER = "wallpaper"
+        const val KEY_LAST_DURATION = "last_duration_minutes"
+        const val DEFAULT_DURATION_MINUTES = 30
+    }
+}

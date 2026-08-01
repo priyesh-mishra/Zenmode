@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Debug-only: marks the build test-only.
+
+  Without this, `adb shell dpm remove-active-admin` refuses with "Attempt to
+  remove non-test admin", and `adb uninstall` fails with
+  DELETE_FAILED_DEVICE_POLICY_MANAGER while the admin is active - leaving the
+  Settings UI as the single way to disarm a build you are actively developing.
+  Marking debug builds test-only restores the ADB escape hatch.
+
+  Debug installs then require the -t flag:
+      adb install -t app-debug.apk
+  `./gradlew installDebug` passes it automatically.
+
+  This applies to the debug source set only. Google Play rejects test-only
+  APKs, so release builds are unaffected.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application tools:replace="android:testOnly" android:testOnly="true" />
+</manifest>

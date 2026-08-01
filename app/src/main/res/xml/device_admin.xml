@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  force-lock is the only policy this app needs, and it is one of exactly two
+  device-admin policies Google preserved for consumer apps when the rest of the
+  device-admin API was deprecated (the other is wipe-data, which we do not use
+  and must never request - it would put the listing under far heavier review).
+-->
+<device-admin xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-policies>
+        <force-lock />
+    </uses-policies>
+</device-admin>

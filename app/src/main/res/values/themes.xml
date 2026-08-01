@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Compose wallpaper draws the entire background, so the window itself
+         only needs to be dark and out of the way. A light parent theme would
+         flash white between activities. -->
+    <style name="Theme.ZenMode" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+    </style>
+
+    <style name="Theme.ZenMode.Lock" parent="Theme.ZenMode">
+        <!-- No enter/exit animation: the lock screen sliding away would read as
+             "the session ended". -->
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+</resources>

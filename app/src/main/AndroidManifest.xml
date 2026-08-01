@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- Detects RINGING/OFFHOOK so enforcement stands down for calls. -->
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+
+    <!-- Not used to draw a blocking overlay. It is the background-activity-start
+         exemption that lets BootReceiver relaunch the lock screen after a reboot. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
+    <application
+        android:name=".ZenApplication"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.ZenMode">
+
+        <activity
+            android:name=".ui.MainActivity"
+            android:exported="true"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- singleInstance keeps the lock screen alone in its own task, so Recents
+             cannot reveal anything behind it. excludeFromRecents hides the task
+             itself. Config changes are handled in-process so a rotation never
+             tears down the activity mid-session. -->
+        <activity
+            android:name=".ui.ZenLockActivity"
+            android:exported="false"
+            android:launchMode="singleInstance"
+            android:excludeFromRecents="true"
+            android:taskAffinity="com.urbanmonk.zenmode.lock"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode"
+            android:theme="@style/Theme.ZenMode.Lock" />
+
+        <activity
+            android:name=".ui.SettingsActivity"
+            android:exported="false"
+            android:label="@string/app_name"
+            android:theme="@style/Theme.ZenMode" />
+
+        <activity
+            android:name=".ui.SoundActivity"
+            android:exported="false"
+            android:label="@string/app_name"
+            android:theme="@style/Theme.ZenMode" />
+
+        <activity
+            android:name=".ui.WallpaperActivity"
+            android:exported="false"
+            android:label="@string/app_name"
+            android:theme="@style/Theme.ZenMode" />
+
+        <service
+            android:name=".service.ZenSessionService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
+        <receiver
+            android:name=".admin.ZenDeviceAdminReceiver"
+            android:exported="true"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/device_admin" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+                <action android:name="android.app.action.DEVICE_ADMIN_DISABLE_REQUESTED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".boot.BootReceiver"
+            android:exported="true">
+            <!-- BOOT_COMPLETED only. LOCKED_BOOT_COMPLETED fires before first
+                 unlock, when credential-encrypted storage is still unavailable
+                 and SessionStore cannot be read. -->
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+    </application>
+</manifest>
