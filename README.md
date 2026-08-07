@@ -108,17 +108,17 @@ Two things make development sane:
    restores the ADB escape:
 
    ```bash
-   adb shell dpm remove-active-admin com.zenmode.app/.admin.ZenDeviceAdminReceiver
+   adb shell dpm remove-active-admin com.urbanmonk.zenmode/.admin.ZenDeviceAdminReceiver
    ```
 
 2. Force-stop disarms enforcement immediately without touching device admin —
    the app cannot lock anything if it is not running:
 
    ```bash
-   adb shell am force-stop com.zenmode.app
+   adb shell am force-stop com.urbanmonk.zenmode
    ```
 
-To end a stuck session outright, `adb shell pm clear com.zenmode.app` wipes the
+To end a stuck session outright, `adb shell pm clear com.urbanmonk.zenmode` wipes the
 persisted countdown.
 
 ## Testing on the emulator
@@ -130,10 +130,10 @@ touching the UI:
 ```bash
 adb install -t app/build/outputs/apk/debug/app-debug.apk
 adb shell locksettings set-pin 1234
-adb shell dpm set-active-admin com.zenmode.app/.admin.ZenDeviceAdminReceiver
-adb shell pm grant com.zenmode.app android.permission.READ_PHONE_STATE
-adb shell pm grant com.zenmode.app android.permission.POST_NOTIFICATIONS
-adb shell appops set com.zenmode.app SYSTEM_ALERT_WINDOW allow
+adb shell dpm set-active-admin com.urbanmonk.zenmode/.admin.ZenDeviceAdminReceiver
+adb shell pm grant com.urbanmonk.zenmode android.permission.READ_PHONE_STATE
+adb shell pm grant com.urbanmonk.zenmode android.permission.POST_NOTIFICATIONS
+adb shell appops set com.urbanmonk.zenmode SYSTEM_ALERT_WINDOW allow
 ```
 
 Useful probes while a session runs:
@@ -208,7 +208,7 @@ These are inherent to shipping outside Device Owner, not bugs to fix.
 ## Layout
 
 ```
-app/src/main/java/com/zenmode/app/
+app/src/main/java/com/urbanmonk/zenmode/
 ├── admin/ZenDeviceAdminReceiver.kt   device admin, activation intent
 ├── audio/
 │   ├── Dsp.kt                        filters, noise, blip primitives
