@@ -3,113 +3,117 @@ package com.urbanmonk.zenmode.audio
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
-import android.media.AudioFormat
 import android.media.AudioManager
-import android.media.AudioTrack
+import android.media.MediaPlayer
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
+import kotlin.math.abs
 
 /**
- * Renders the selected [AmbientSound] for the duration of a session.
+ * Loops the selected [AmbientSound] for the duration of a session.
  *
- * Every texture is synthesised on the render thread, so there are no audio
- * assets in the APK and no music licensing to clear for Play distribution.
+ * Each texture is a looping audio file in res/raw played through MediaPlayer.
  *
  * Android 17 note: audio that continues while the screen is off counts as
- * background audio, and non-compliant playback is *silenced without throwing* -
- * AudioTrack.write() simply emits nothing and logcat stays clean. Compliance
- * comes from the foreground service being started while an activity is visible,
- * which is why ZenSessionService is only ever started from ZenLockActivity.
- * Verify with: adb shell cmd audio set-enable-hardening throw
+ * background audio, and non-compliant playback is *silenced without throwing*.
+ * Compliance comes from the foreground service being started while an activity
+ * is visible, which is why ZenSessionService is only ever started from
+ * ZenLockActivity. Verify with: adb shell cmd audio set-enable-hardening throw
  */
 class AmbientPlayer(context: Context) {
 
-    private val audioManager = context.applicationContext
-        .getSystemService(AudioManager::class.java)
+    private val appContext = context.applicationContext
+    private val audioManager = appContext.getSystemService(AudioManager::class.java)
 
     private val attributes = AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_MEDIA)
         .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
         .build()
 
-    private var track: AudioTrack? = null
-    private var renderThread: Thread? = null
+    private val handler = Handler(Looper.getMainLooper())
+
+    private var player: MediaPlayer? = null
     private var focusRequest: AudioFocusRequest? = null
 
-    @Volatile private var running = false
+    private var soundGain = 1f
+    private var currentVolume = 0f
 
-    /** Target the render loop ramps towards, so focus changes stay click-free. */
-    @Volatile private var targetGain = 0f
+    /** Target the fader ramps towards, so focus changes stay click-free. */
+    @Volatile private var targetVolume = 0f
 
     private val focusListener = AudioManager.OnAudioFocusChangeListener { change ->
         when (change) {
-            AudioManager.AUDIOFOCUS_GAIN -> targetGain = FULL_GAIN
-            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> targetGain = DUCKED_GAIN
-            // A ringing call lands here. Fall silent but keep rendering, so
-            // resuming after hang-up is a fade rather than a restart.
-            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> targetGain = 0f
+            AudioManager.AUDIOFOCUS_GAIN -> targetVolume = FULL_GAIN
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> targetVolume = DUCKED_GAIN
+            // A ringing call lands here. Fall silent but keep playing, so resuming
+            // after hang-up is a fade rather than a restart.
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> targetVolume = 0f
             AudioManager.AUDIOFOCUS_LOSS -> stop()
         }
     }
 
+    private val fader = object : Runnable {
+        override fun run() {
+            val mp = player ?: return
+            currentVolume += (targetVolume - currentVolume) * FADE_STEP
+            if (abs(targetVolume - currentVolume) < 0.001f) currentVolume = targetVolume
+            val v = (soundGain * currentVolume).coerceIn(0f, 1f)
+            mp.runCatching { setVolume(v, v) }
+            if (currentVolume != targetVolume) handler.postDelayed(this, FADE_INTERVAL_MS)
+        }
+    }
+
     fun start(sound: AmbientSound) {
-        if (running) return
+        if (player != null) return
 
         // Silence is the default. Taking audio focus for it would pause the
         // user's own music the moment a session starts, which is not what
         // choosing "no sound" should mean.
-        val generator = sound.create(SAMPLE_RATE) ?: return
+        if (sound == AmbientSound.NONE) return
 
         if (!requestFocus()) {
             Log.w(TAG, "Audio focus denied; continuing without ambience")
             return
         }
 
-        val minBuffer = AudioTrack.getMinBufferSize(
-            SAMPLE_RATE,
-            AudioFormat.CHANNEL_OUT_MONO,
-            AudioFormat.ENCODING_PCM_16BIT
-        )
-        val bufferSize = (minBuffer * 4).coerceAtLeast(SAMPLE_RATE)
-
-        val newTrack = AudioTrack.Builder()
-            .setAudioAttributes(attributes)
-            .setAudioFormat(
-                AudioFormat.Builder()
-                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                    .setSampleRate(SAMPLE_RATE)
-                    .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
-                    .build()
-            )
-            .setBufferSizeInBytes(bufferSize)
-            .setTransferMode(AudioTrack.MODE_STREAM)
-            .build()
-
-        track = newTrack
-        running = true
-        targetGain = FULL_GAIN
-        newTrack.play()
-
-        renderThread = Thread({ render(newTrack, generator, sound.gain) }, "zen-ambient").apply {
-            priority = Thread.NORM_PRIORITY + 1
-            start()
+        val mp = MediaPlayer()
+        try {
+            val afd = appContext.resources.openRawResourceFd(sound.rawResId)
+            if (afd == null) {
+                Log.e(TAG, "No file descriptor for ${sound.id}")
+                mp.release()
+                abandonFocus()
+                return
+            }
+            afd.use { mp.setDataSource(it.fileDescriptor, it.startOffset, it.length) }
+            mp.setAudioAttributes(attributes)
+            mp.isLooping = true
+            mp.prepare()
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to prepare ${sound.id}", e)
+            mp.runCatching { release() }
+            abandonFocus()
+            return
         }
+
+        soundGain = sound.gain
+        currentVolume = 0f
+        targetVolume = FULL_GAIN
+        mp.setVolume(0f, 0f)
+        mp.start()
+        player = mp
+        handler.post(fader)
     }
 
     fun stop() {
-        if (!running) return
-        running = false
-        renderThread?.join(RENDER_JOIN_TIMEOUT_MS)
-        renderThread = null
-
-        track?.runCatching {
-            pause()
-            flush()
+        handler.removeCallbacks(fader)
+        player?.runCatching {
+            if (isPlaying) stop()
             release()
         }
-        track = null
-
-        focusRequest?.let { audioManager?.abandonAudioFocusRequest(it) }
-        focusRequest = null
+        player = null
+        abandonFocus()
     }
 
     private fun requestFocus(): Boolean {
@@ -123,37 +127,20 @@ class AmbientPlayer(context: Context) {
             AudioManager.AUDIOFOCUS_REQUEST_GRANTED
     }
 
-    private fun render(track: AudioTrack, generator: SoundGenerator, soundGain: Float) {
-        val buffer = ShortArray(RENDER_CHUNK_FRAMES)
-        var gain = 0f
-
-        while (running) {
-            for (i in buffer.indices) {
-                // Per-sample ramp keeps the initial fade-in and every focus
-                // change free of clicks.
-                gain += (targetGain - gain) * GAIN_SLEW
-                val sample = (generator.nextSample() * soundGain * gain).coerceIn(-1f, 1f)
-                buffer[i] = (sample * Short.MAX_VALUE).toInt().toShort()
-            }
-
-            val written = track.write(buffer, 0, buffer.size)
-            if (written < 0) {
-                Log.e(TAG, "AudioTrack.write failed: $written")
-                break
-            }
-        }
+    private fun abandonFocus() {
+        focusRequest?.let { audioManager?.abandonAudioFocusRequest(it) }
+        focusRequest = null
     }
 
     private companion object {
         const val TAG = "AmbientPlayer"
 
-        const val SAMPLE_RATE = 44_100
-        const val RENDER_CHUNK_FRAMES = 4_096
-
-        const val FULL_GAIN = 0.85f
+        const val FULL_GAIN = 0.9f
         const val DUCKED_GAIN = 0.22f
-        const val GAIN_SLEW = 0.00004f
 
-        const val RENDER_JOIN_TIMEOUT_MS = 1_000L
+        // Per-tick approach toward the target and the tick period. Together they
+        // give a smooth ~0.5s fade with no audible steps.
+        const val FADE_STEP = 0.08f
+        const val FADE_INTERVAL_MS = 40L
     }
 }
