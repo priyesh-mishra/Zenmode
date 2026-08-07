@@ -24,8 +24,8 @@ android {
         // TelephonyCallback (call detection) and modern AudioTrack builders need 31+.
         minSdk = 31
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 3
+        versionName = "0.2.1"
     }
 
     signingConfigs {
@@ -81,6 +81,9 @@ dependencies {
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
+    // Icons for the setup action rows (shield, bell, phone, lock). R8 strips the
+    // unused remainder in release, so only the referenced icons ship.
+    implementation("androidx.compose.material:material-icons-extended")
 
     debugImplementation(libs.androidx.compose.ui.tooling)
 }

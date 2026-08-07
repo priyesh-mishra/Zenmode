@@ -23,31 +23,39 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AdminPanelSettings
+import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
-import com.urbanmonk.zenmode.BuildConfig
 import com.urbanmonk.zenmode.admin.ZenDeviceAdminReceiver
 import com.urbanmonk.zenmode.session.SessionStore
 import com.urbanmonk.zenmode.settings.ZenPrefs
-import com.urbanmonk.zenmode.ui.components.DurationDial
+import com.urbanmonk.zenmode.ui.components.DurationWheelPicker
 import com.urbanmonk.zenmode.ui.components.Glass
 import com.urbanmonk.zenmode.ui.components.GlassCard
-import com.urbanmonk.zenmode.ui.components.formatDialDuration
+import com.urbanmonk.zenmode.ui.components.formatDuration
 import com.urbanmonk.zenmode.ui.wallpaper.ZenBackground
 
 class MainActivity : ComponentActivity() {
@@ -64,33 +72,54 @@ class MainActivity : ComponentActivity() {
             return
         }
 
-        setContent { HomeScreen(onStart = ::startSession) }
+        // A start reminder tap arrives with the scheduled length, so the wheel is
+        // pre-set and the user only has to confirm.
+        val prefill = intent.getIntExtra(EXTRA_PREFILL_SECONDS, -1).takeIf { it > 0 }
+
+        setContent { HomeScreen(onStart = ::startSession, prefillSeconds = prefill) }
     }
 
-    private fun startSession(durationMinutes: Int) {
-        ZenPrefs(this).lastDurationMinutes = durationMinutes
-        SessionStore(this).start(durationMinutes * 60_000L)
+    private fun startSession(totalSeconds: Int) {
+        // One minute floor, twenty-four hour ceiling. The wheels can physically
+        // land on 0 or on 24h + extra, so the real limit is enforced here.
+        val clamped = totalSeconds.coerceIn(MIN_SECONDS, MAX_SECONDS)
+        ZenPrefs(this).lastDurationSeconds = clamped
+        SessionStore(this).start(clamped * 1000L)
         startActivity(ZenLockActivity.intent(this))
         finish()
+    }
+
+    companion object {
+        private const val MIN_SECONDS = 60          // 1 minute
+        private const val MAX_SECONDS = 24 * 60 * 60 // 24 hours
+
+        /** Pre-selects the duration wheel, set when a start reminder is tapped. */
+        const val EXTRA_PREFILL_SECONDS = "prefill_seconds"
     }
 }
 
 private data class Prerequisite(
     val title: String,
     val rationale: String,
+    val icon: ImageVector,
     val satisfied: Boolean,
     val action: () -> Unit
 )
 
 @Composable
-private fun HomeScreen(onStart: (Int) -> Unit) {
+private fun HomeScreen(onStart: (Int) -> Unit, prefillSeconds: Int? = null) {
     val context = LocalContext.current
     val prefs = remember { ZenPrefs(context) }
 
     // Every check reads system state changed in Settings, so there is nothing to
     // observe - bumping this re-reads on return from each screen.
     var refreshToken by remember { mutableIntStateOf(0) }
-    var minutes by remember { mutableStateOf(prefs.lastDurationMinutes) }
+
+    val startSeconds = remember { prefillSeconds ?: prefs.lastDurationSeconds }
+    var hours by remember { mutableIntStateOf(startSeconds / 3600) }
+    var minutes by remember { mutableIntStateOf((startSeconds % 3600) / 60) }
+    var seconds by remember { mutableIntStateOf(startSeconds % 60) }
+    val totalSeconds = hours * 3600 + minutes * 60 + seconds
 
     val adminLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -116,7 +145,9 @@ private fun HomeScreen(onStart: (Int) -> Unit) {
     val sound = remember(refreshToken) { prefs.sound }
     val wallpaper = remember(refreshToken) { prefs.wallpaper }
     val outstanding = prerequisites.filterNot { it.satisfied }
-    val ready = outstanding.isEmpty()
+    val setupComplete = outstanding.isEmpty()
+    val durationValid = totalSeconds >= 60
+    val ready = setupComplete && durationValid
 
     Box(modifier = Modifier.fillMaxSize()) {
         // Heavier than the lock screen: this page carries small secondary labels
@@ -158,20 +189,20 @@ private fun HomeScreen(onStart: (Int) -> Unit) {
                 }
             }
 
-            Spacer(Modifier.height(28.dp))
-
-            DurationDial(
-                minutes = minutes,
-                onMinutesChange = { minutes = it },
-                modifier = Modifier.fillMaxWidth(0.82f),
-                // Debug builds can dial down to a single minute. Testing a
-                // screen-locking app otherwise costs five minutes per attempt.
-                minMinutes = if (BuildConfig.DEBUG) 1 else 5,
-                maxMinutes = 180,
-                step = 5
-            )
-
-            Spacer(Modifier.height(24.dp))
+            // The duration wheel is pointless until a session can actually start,
+            // so during setup it only steals space from the actions below.
+            if (setupComplete) {
+                Spacer(Modifier.height(28.dp))
+                DurationWheelPicker(
+                    hours = hours,
+                    minutes = minutes,
+                    seconds = seconds,
+                    onChange = { h, m, s -> hours = h; minutes = m; seconds = s }
+                )
+                Spacer(Modifier.height(24.dp))
+            } else {
+                Spacer(Modifier.height(20.dp))
+            }
 
             GlassCard(
                 modifier = Modifier.fillMaxWidth(),
@@ -185,7 +216,7 @@ private fun HomeScreen(onStart: (Int) -> Unit) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text("Background", color = Glass.textFaint, fontSize = 11.sp)
                         Text(
-                            wallpaper.label + if (wallpaper.isLive) "  Â·  live" else "",
+                            wallpaper.label + if (wallpaper.isLive) " (live)" else "",
                             color = Glass.textPrimary,
                             fontSize = 15.sp
                         )
@@ -193,33 +224,26 @@ private fun HomeScreen(onStart: (Int) -> Unit) {
                 }
             }
 
+            // Only the outstanding actions ever appear. Once everything is granted
+            // the section vanishes for good, and it only returns - showing just the
+            // offending item - if a privilege is later revoked in system settings.
             if (outstanding.isNotEmpty()) {
                 Spacer(Modifier.height(20.dp))
                 Text(
-                    "Before you can start",
-                    color = Glass.textSecondary,
+                    "Perform the following actions",
+                    color = Glass.textPrimary,
                     fontSize = 13.sp,
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Text(
+                    "Grant these so Zen Mode can hold your focus. Tap each to set it up.",
+                    color = Glass.textFaint,
+                    fontSize = 12.sp,
+                    modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 10.dp)
                 )
                 outstanding.forEach { prerequisite ->
-                    GlassCard(
-                        modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
-                        onClick = prerequisite.action
-                    ) {
-                        Text(prerequisite.title, color = Glass.textPrimary, fontSize = 15.sp)
-                        Text(
-                            prerequisite.rationale,
-                            color = Glass.textFaint,
-                            fontSize = 12.sp,
-                            modifier = Modifier.padding(top = 4.dp)
-                        )
-                        Text(
-                            "Tap to set up",
-                            color = Glass.accent,
-                            fontSize = 12.sp,
-                            modifier = Modifier.padding(top = 8.dp)
-                        )
-                    }
+                    PrerequisiteRow(prerequisite)
                 }
             }
 
@@ -229,10 +253,14 @@ private fun HomeScreen(onStart: (Int) -> Unit) {
                 modifier = Modifier.fillMaxWidth(),
                 selected = ready,
                 contentPadding = 20.dp,
-                onClick = { if (ready) onStart(minutes) }
+                onClick = { if (ready) onStart(totalSeconds) }
             ) {
                 Text(
-                    text = if (ready) "Begin ${formatDialDuration(minutes)}" else "Finish setup first",
+                    text = when {
+                        !setupComplete -> "Finish setup first"
+                        !durationValid -> "Set at least 1 minute"
+                        else -> "Begin ${formatDuration(totalSeconds)}"
+                    },
                     color = if (ready) Glass.textPrimary else Glass.textFaint,
                     fontSize = 17.sp,
                     fontWeight = FontWeight.Medium,
@@ -240,7 +268,61 @@ private fun HomeScreen(onStart: (Int) -> Unit) {
                 )
             }
 
+            // Scheduling a future session is meaningless until the app can run one,
+            // so it stays hidden alongside the duration wheel during setup.
+            if (setupComplete) {
+                Spacer(Modifier.height(12.dp))
+
+                GlassCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    corner = 18.dp,
+                    contentPadding = 14.dp,
+                    onClick = { settingsLauncher.launch(Intent(context, ScheduleActivity::class.java)) }
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Schedule for later", color = Glass.textSecondary, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                        Text("→", color = Glass.textFaint, fontSize = 16.sp)
+                    }
+                }
+            }
+
             Spacer(Modifier.height(24.dp))
+        }
+    }
+}
+
+@Composable
+private fun PrerequisiteRow(prerequisite: Prerequisite) {
+    // Only ever called for outstanding actions, so the row always invites the tap.
+    GlassCard(
+        modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
+        contentPadding = 14.dp,
+        onClick = prerequisite.action
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                imageVector = prerequisite.icon,
+                contentDescription = null,
+                tint = Glass.accent,
+                modifier = Modifier.size(22.dp)
+            )
+            Spacer(Modifier.width(14.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(prerequisite.title, color = Glass.textPrimary, fontSize = 15.sp)
+                Text(
+                    prerequisite.rationale,
+                    color = Glass.textFaint,
+                    fontSize = 12.sp,
+                    modifier = Modifier.padding(top = 2.dp)
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+            Text(
+                text = "Allow",
+                color = Glass.accent,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Medium
+            )
         }
     }
 }
@@ -255,24 +337,27 @@ private fun buildPrerequisites(
     val prerequisites = mutableListOf<Prerequisite>()
 
     prerequisites += Prerequisite(
-        title = "Device admin",
+        title = "Allow admin mode",
         rationale = "Lets Zen Mode lock the screen when you leave a session. " +
             "It cannot erase data or read your screen.",
+        icon = Icons.Filled.AdminPanelSettings,
         satisfied = ZenDeviceAdminReceiver.isActive(context),
         action = onRequestAdmin
     )
 
     prerequisites += Prerequisite(
-        title = "Screen lock",
+        title = "Set a screen lock",
         rationale = "A PIN, pattern or biometric is what makes locking mean " +
             "anything. Without one the lock screen is a single swipe.",
+        icon = Icons.Filled.Lock,
         satisfied = keyguardManager?.isDeviceSecure == true,
         action = { onOpenSettings(Intent(Settings.ACTION_SECURITY_SETTINGS)) }
     )
 
     prerequisites += Prerequisite(
-        title = "Display over other apps",
+        title = "Allow display over apps",
         rationale = "Used only to bring the Zen screen back after a restart.",
+        icon = Icons.Filled.Layers,
         satisfied = Settings.canDrawOverlays(context),
         action = {
             onOpenSettings(
@@ -285,9 +370,10 @@ private fun buildPrerequisites(
     )
 
     prerequisites += Prerequisite(
-        title = "Phone state",
+        title = "Allow phone state",
         rationale = "Detects incoming calls so a session steps aside instead of " +
             "locking you out of answering.",
+        icon = Icons.Filled.Phone,
         satisfied = ContextCompat.checkSelfPermission(
             context,
             Manifest.permission.READ_PHONE_STATE
@@ -297,9 +383,10 @@ private fun buildPrerequisites(
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         prerequisites += Prerequisite(
-            title = "Notifications",
+            title = "Allow notifications",
             rationale = "Carries the ongoing session notification, which keeps " +
                 "the timer and ambience running.",
+            icon = Icons.Filled.Notifications,
             satisfied = ContextCompat.checkSelfPermission(
                 context,
                 Manifest.permission.POST_NOTIFICATIONS

@@ -6,6 +6,10 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- On-time reminders and start nudges for scheduled focus sessions. If the
+         OS withholds this (user grant on 13+), Scheduler degrades to inexact. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+
     <!-- Detects RINGING/OFFHOOK so enforcement stands down for calls. -->
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
 
@@ -62,6 +66,12 @@
             android:label="@string/app_name"
             android:theme="@style/Theme.ZenMode" />
 
+        <activity
+            android:name=".ui.ScheduleActivity"
+            android:exported="false"
+            android:label="@string/app_name"
+            android:theme="@style/Theme.ZenMode" />
+
         <service
             android:name=".service.ZenSessionService"
             android:exported="false"
@@ -79,6 +89,12 @@
                 <action android:name="android.app.action.DEVICE_ADMIN_DISABLE_REQUESTED" />
             </intent-filter>
         </receiver>
+
+        <!-- Fires the reminder and start alarms, and the reminder's Cancel/Keep
+             buttons. Not exported: only our own alarms and PendingIntents hit it. -->
+        <receiver
+            android:name=".schedule.ScheduleReceiver"
+            android:exported="false" />
 
         <receiver
             android:name=".boot.BootReceiver"

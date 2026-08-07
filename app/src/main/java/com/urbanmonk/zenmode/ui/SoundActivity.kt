@@ -102,7 +102,7 @@ private fun SoundScreen(
                         )
                     }
                     if (option == sound) {
-                        Text("â—", color = Glass.accent, fontSize = 13.sp)
+                        Text("●", color = Glass.accent, fontSize = 13.sp)
                     }
                 }
             }

@@ -101,7 +101,7 @@ private fun SettingsScreen(onDone: () -> Unit) {
 
         SettingsRow(
             label = "Background wallpaper",
-            value = wallpaper.label + if (wallpaper.isLive) "  Â·  live" else "",
+            value = wallpaper.label + if (wallpaper.isLive) " (live)" else "",
             onClick = { childLauncher.launch(Intent(context, WallpaperActivity::class.java)) }
         )
     }
@@ -125,7 +125,7 @@ private fun SettingsRow(label: String, value: String, onClick: () -> Unit) {
                     modifier = Modifier.padding(top = 3.dp)
                 )
             }
-            Text("â€º", color = Glass.textSecondary, fontSize = 20.sp)
+            Text("›", color = Glass.textSecondary, fontSize = 20.sp)
         }
     }
 }

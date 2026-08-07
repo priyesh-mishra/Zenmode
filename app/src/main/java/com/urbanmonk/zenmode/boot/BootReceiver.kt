@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
+import com.urbanmonk.zenmode.schedule.Scheduler
 import com.urbanmonk.zenmode.session.SessionStore
 import com.urbanmonk.zenmode.ui.ZenLockActivity
 
@@ -25,6 +26,9 @@ class BootReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
+
+        // Alarms are wiped by a reboot, so every stored schedule must be re-armed.
+        Scheduler.armAll(context)
 
         val store = SessionStore(context)
         if (!store.isActive) return

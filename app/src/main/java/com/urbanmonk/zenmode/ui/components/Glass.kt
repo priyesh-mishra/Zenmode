@@ -49,6 +49,9 @@ object Glass {
     val textSecondary = Color(0xFFD2D8E2)
     val textFaint = Color(0xFFA6AEBC)
     val accent = Color(0xFF9BD8EE)
+    // A satisfied prerequisite reads as calm green, distinct from the cyan accent
+    // that still asks for a tap.
+    val success = Color(0xFF5DCAA5)
 }
 
 @Composable

@@ -7,4 +7,16 @@
     <string name="channel_session_desc">Shown while a Zen session is running.</string>
 
     <string name="notif_title">Zen Mode active</string>
+
+    <string name="channel_reminder_name">Focus reminders</string>
+    <string name="channel_reminder_desc">Reminders before a scheduled focus session, and the nudge to start one.</string>
+
+    <string name="notif_reminder_title">Focus session starting soon</string>
+    <!-- %1$s = length e.g. "25 min", %2$s = start time e.g. "3:00 PM" -->
+    <string name="notif_reminder_text">Your %1$s session begins at %2$s. Cancel it or let it run.</string>
+    <string name="notif_start_title">Time to focus</string>
+    <!-- %1$s = length e.g. "25 min" -->
+    <string name="notif_start_text">Tap to begin your %1$s session.</string>
+    <string name="notif_action_cancel">Cancel</string>
+    <string name="notif_action_keep">Keep</string>
 </resources>
