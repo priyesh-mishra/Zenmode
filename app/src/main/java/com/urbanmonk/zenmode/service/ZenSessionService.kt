@@ -14,6 +14,7 @@ import androidx.core.app.NotificationCompat
 import com.urbanmonk.zenmode.R
 import com.urbanmonk.zenmode.audio.AmbientPlayer
 import com.urbanmonk.zenmode.session.SessionStore
+import com.urbanmonk.zenmode.session.StreakStore
 import com.urbanmonk.zenmode.session.ZenState
 import com.urbanmonk.zenmode.settings.ZenPrefs
 import com.urbanmonk.zenmode.telephony.CallMonitor
@@ -86,6 +87,10 @@ class ZenSessionService : Service() {
     }
 
     private fun endSession() {
+        // Reaching here means the countdown ran out - a completed session - so
+        // it counts toward the daily streak. Keyed to the session id, so the
+        // lock activity crediting the same completion does not double-count it.
+        StreakStore(this).recordCompletion(store.sessionId)
         ZenState.sessionEnding = true
         store.finish()
         stopForeground(STOP_FOREGROUND_REMOVE)

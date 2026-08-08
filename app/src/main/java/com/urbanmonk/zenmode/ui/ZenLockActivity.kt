@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.urbanmonk.zenmode.service.ZenSessionService
 import com.urbanmonk.zenmode.session.SessionStore
+import com.urbanmonk.zenmode.session.StreakStore
 import com.urbanmonk.zenmode.session.ZenState
 
 /**
@@ -161,6 +162,10 @@ class ZenLockActivity : ComponentActivity() {
     }
 
     private fun endSession() {
+        // The countdown hit zero, so the session completed: credit today's
+        // streak. Idempotent per session id, so the service crediting the same
+        // completion cannot count it twice.
+        StreakStore(this).recordCompletion(store.sessionId)
         ZenState.sessionEnding = true
         handler.removeCallbacksAndMessages(null)
         store.finish()

@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.urbanmonk.zenmode.admin.ZenDeviceAdminReceiver
 import com.urbanmonk.zenmode.session.SessionStore
+import com.urbanmonk.zenmode.session.StreakStore
 import com.urbanmonk.zenmode.settings.ZenPrefs
 import com.urbanmonk.zenmode.ui.components.DurationWheelPicker
 import com.urbanmonk.zenmode.ui.components.Glass
@@ -144,6 +145,15 @@ private fun HomeScreen(onStart: (Int) -> Unit, prefillSeconds: Int? = null) {
 
     val sound = remember(refreshToken) { prefs.sound }
     val wallpaper = remember(refreshToken) { prefs.wallpaper }
+
+    // Re-read on every return so a session just finished shows up immediately,
+    // and so a broken streak (a day skipped while the app was closed) resolves
+    // to 0 the next time this screen is looked at.
+    val streak = remember { StreakStore(context) }
+    val currentStreak = remember(refreshToken) { streak.currentStreak }
+    val longestStreak = remember(refreshToken) { streak.longestStreak }
+    val totalSessions = remember(refreshToken) { streak.totalSessions }
+    val completedToday = remember(refreshToken) { streak.completedToday }
     val outstanding = prerequisites.filterNot { it.satisfied }
     val setupComplete = outstanding.isEmpty()
     val durationValid = totalSeconds >= 60
@@ -192,7 +202,14 @@ private fun HomeScreen(onStart: (Int) -> Unit, prefillSeconds: Int? = null) {
             // The duration wheel is pointless until a session can actually start,
             // so during setup it only steals space from the actions below.
             if (setupComplete) {
-                Spacer(Modifier.height(28.dp))
+                Spacer(Modifier.height(20.dp))
+                StreakCard(
+                    current = currentStreak,
+                    longest = longestStreak,
+                    total = totalSessions,
+                    completedToday = completedToday
+                )
+                Spacer(Modifier.height(20.dp))
                 DurationWheelPicker(
                     hours = hours,
                     minutes = minutes,
@@ -288,6 +305,58 @@ private fun HomeScreen(onStart: (Int) -> Unit, prefillSeconds: Int? = null) {
 
             Spacer(Modifier.height(24.dp))
         }
+    }
+}
+
+@Composable
+private fun StreakCard(current: Int, longest: Int, total: Int, completedToday: Boolean) {
+    val headline = if (current > 0) {
+        "$current day${if (current == 1) "" else "s"} in a row"
+    } else {
+        "No streak yet"
+    }
+    val subtitle = when {
+        current > 0 && completedToday ->
+            "Done for today - come back tomorrow to keep it going."
+        current > 0 ->
+            "Finish a session today to keep your streak alive."
+        total > 0 ->
+            "Your streak reset. Finish a session to start a new one."
+        else ->
+            "Finish a session to start your streak."
+    }
+
+    GlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = 16.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = "🔥",
+                fontSize = 30.sp,
+                modifier = Modifier.padding(end = 14.dp)
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(headline, color = Glass.textPrimary, fontSize = 18.sp, fontWeight = FontWeight.Medium)
+                Text(
+                    subtitle,
+                    color = Glass.textFaint,
+                    fontSize = 12.sp,
+                    modifier = Modifier.padding(top = 2.dp)
+                )
+            }
+            if (total > 0) {
+                Spacer(Modifier.width(12.dp))
+                StreakStat(label = "Best", value = longest.toString())
+                Spacer(Modifier.width(16.dp))
+                StreakStat(label = "Total", value = total.toString())
+            }
+        }
+    }
+}
+
+@Composable
+private fun StreakStat(label: String, value: String) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(value, color = Glass.textSecondary, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+        Text(label, color = Glass.textFaint, fontSize = 10.sp, modifier = Modifier.padding(top = 1.dp))
     }
 }
 

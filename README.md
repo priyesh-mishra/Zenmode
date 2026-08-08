@@ -2,6 +2,7 @@
 
 A focus-lock app for Android. Start a session and leaving the Zen screen locks the
 phone. Incoming calls still come through. Ambient sound plays for the duration.
+Finishing a session builds a daily streak, shown on the home screen.
 
 Builds to a debug APK today: `./gradlew assembleDebug`.
 
@@ -219,6 +220,7 @@ app/src/main/java/com/urbanmonk/zenmode/
 ├── enforce/LockEnforcer.kt           lockNow() with debounce and guards
 ├── service/ZenSessionService.kt      foreground service, countdown, notification
 ├── session/SessionStore.kt           tamper-resistant persisted timer
+├── session/StreakStore.kt            daily completion streak
 ├── session/ZenState.kt               cross-component enforcement flags
 ├── settings/ZenPrefs.kt              sound, wallpaper, last duration
 ├── telephony/CallMonitor.kt          stands down during calls

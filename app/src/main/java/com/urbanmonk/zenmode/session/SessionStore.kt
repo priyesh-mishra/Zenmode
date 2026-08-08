@@ -42,6 +42,15 @@ class SessionStore(context: Context) {
     val remainingMillis: Long
         get() = prefs.getLong(KEY_REMAINING, 0L)
 
+    /**
+     * A value unique to the current session, stamped at [start]. It survives
+     * [finish] (only the next [start] replaces it) so the two end-of-session
+     * paths can hand it to [StreakStore.recordCompletion] and have the same
+     * completion counted once.
+     */
+    val sessionId: Long
+        get() = prefs.getLong(KEY_SESSION_ID, -1L)
+
     fun start(durationMillis: Long) = synchronized(lock) {
         prefs.edit()
             .putBoolean(KEY_ACTIVE, true)
@@ -49,6 +58,7 @@ class SessionStore(context: Context) {
             .putLong(KEY_REMAINING, durationMillis)
             .putLong(KEY_LAST_ELAPSED, SystemClock.elapsedRealtime())
             .putLong(KEY_LAST_WALL, System.currentTimeMillis())
+            .putLong(KEY_SESSION_ID, System.currentTimeMillis())
             .apply()
         ZenState.reset()
     }
@@ -102,5 +112,6 @@ class SessionStore(context: Context) {
         const val KEY_REMAINING = "remaining_ms"
         const val KEY_LAST_ELAPSED = "last_elapsed"
         const val KEY_LAST_WALL = "last_wall"
+        const val KEY_SESSION_ID = "session_id"
     }
 }
