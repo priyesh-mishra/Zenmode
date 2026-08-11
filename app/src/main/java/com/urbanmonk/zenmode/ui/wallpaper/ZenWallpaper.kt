@@ -56,6 +56,27 @@ enum class ZenWallpaper(
         listOf(Color(0xFF05100A), Color(0xFF16301C)),
         R.drawable.wallpaper_forest_stream
     ),
+    MOUNTAIN_RIVER(
+        "mountain_river",
+        "Mountain river",
+        true,
+        listOf(Color(0xFF08131C), Color(0xFF1B3348)),
+        R.drawable.wallpaper_mountain_river
+    ),
+    APPLE_ORCHARD(
+        "apple_orchard",
+        "Orchard",
+        true,
+        listOf(Color(0xFF0B0F08), Color(0xFF243318)),
+        R.drawable.wallpaper_apple_orchard
+    ),
+    BLACK_HOLE(
+        "black_hole",
+        "Black hole",
+        true,
+        listOf(Color(0xFF020106), Color(0xFF120A22)),
+        R.drawable.wallpaper_black_hole
+    ),
 
     /** The user's own gallery image. Falls back to a gradient until one is set. */
     USER_PHOTO("user_photo", "Your photo", true, listOf(Color(0xFF0A0A0C), Color(0xFF1C1C22))),
