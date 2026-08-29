@@ -53,6 +53,11 @@ class ZenLockActivity : ComponentActivity() {
 
     private var serviceStarted = false
 
+    // Whether we are between onResume and onPause. Re-pinning is only legal from a
+    // foreground activity, so a call that ends while we are paused must defer to
+    // onResume rather than re-pin from the call callback.
+    private var resumed = false
+
     private val ticker = object : Runnable {
         override fun run() {
             // Ticks here as well as in the service. SessionStore credits elapsed
@@ -95,6 +100,13 @@ class ZenLockActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        resumed = true
+
+        // React to call state so pinning can be released while a call is live: a
+        // pinned task sits over the incoming-call screen, so without this the phone
+        // rings but there is no way to answer. Registered here (not onCreate) and
+        // cleared in onDestroy so it stays live across the pause a call causes.
+        ZenState.callStateListener = ::onCallStateChanged
 
         // Screen pinning shows a system confirmation the first time and the
         // unlock transition churns window focus. Both look identical to an escape
@@ -110,14 +122,34 @@ class ZenLockActivity : ComponentActivity() {
             ZenSessionService.start(this)
         }
 
-        enterPinning()
+        // Not while a call is live: re-pinning now would put the task back on top
+        // of the in-call screen. onCallStateChanged re-pins once the call ends.
+        if (!ZenState.inCall) enterPinning()
         handler.post(ticker)
     }
 
     override fun onPause() {
         super.onPause()
+        resumed = false
         handler.removeCallbacks(ticker)
         enforcer.enforce("activity paused")
+    }
+
+    /**
+     * Called on the main thread when a call starts or ends. A pinned task draws
+     * over the incoming-call screen, so we drop pinning for the call and put it
+     * back afterwards - enforcement itself stands down separately via
+     * [ZenState.inCall].
+     */
+    private fun onCallStateChanged(inCall: Boolean) {
+        if (ZenState.sessionEnding) return
+        if (inCall) {
+            exitPinning()
+        } else if (resumed) {
+            // Call ended without ever pausing us (declined, missed, rejected from
+            // the shade). If it did pause us, onResume re-pins on our way back.
+            enterPinning()
+        }
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -126,6 +158,9 @@ class ZenLockActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        if (ZenState.callStateListener == ::onCallStateChanged) {
+            ZenState.callStateListener = null
+        }
         handler.removeCallbacksAndMessages(null)
         super.onDestroy()
     }

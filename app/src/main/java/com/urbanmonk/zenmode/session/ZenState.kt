@@ -16,6 +16,24 @@ object ZenState {
     /** True between RINGING/OFFHOOK and IDLE. Enforcement stands down entirely. */
     @Volatile
     var inCall: Boolean = false
+        set(value) {
+            if (field == value) return
+            field = value
+            callStateListener?.invoke(value)
+        }
+
+    /**
+     * Notified each time [inCall] flips, on whatever thread set it - [CallMonitor]
+     * runs on the main thread, which is what the lock activity relies on.
+     *
+     * Standing enforcement down is not enough to let a call through: the lock
+     * activity also holds the task in screen pinning, and a pinned task draws over
+     * the incoming-call screen, so the phone rings but the Answer button never
+     * appears. The activity registers here to drop pinning for the duration of a
+     * call and restore it afterwards.
+     */
+    @Volatile
+    var callStateListener: ((Boolean) -> Unit)? = null
 
     /** Set while the session is being torn down, so teardown does not self-lock. */
     @Volatile
