@@ -36,6 +36,14 @@ pulling the shade is treated as an exit attempt and answered with a screen lock.
 Screen pinning (`startLockTask()`) is layered on top. It works without Device
 Owner and suppresses Home and Recents at the system level.
 
+Returning to the Zen screen after unlock is not automatic: without pinning, the
+task in front after the keyguard is whatever the user escaped to. So for the
+length of a session `ZenSessionService` listens for `ACTION_USER_PRESENT` and
+relaunches `ZenLockActivity` (skipped during calls). The receiver must be
+registered `RECEIVER_EXPORTED` — the broadcast comes from SystemUI's uid, so a
+not-exported receiver never hears it — and the relaunch uses the
+`SYSTEM_ALERT_WINDOW` background-activity-start exemption.
+
 ## Why not an AccessibilityService
 
 The obvious implementation is an accessibility service, and it is a dead end.

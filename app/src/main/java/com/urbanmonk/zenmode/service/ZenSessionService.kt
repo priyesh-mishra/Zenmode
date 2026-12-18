@@ -4,14 +4,17 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import com.urbanmonk.zenmode.R
 import com.urbanmonk.zenmode.audio.AmbientPlayer
 import com.urbanmonk.zenmode.session.SessionStore
@@ -89,6 +92,7 @@ class ZenSessionService : Service() {
 
         if (!ticking) {
             ticking = true
+            registerUnlockReceiver()
             callMonitor.start()
             // Defaults to AmbientSound.NONE, in which case the player takes no
             // audio focus at all and the user's own playback is left alone.
@@ -111,12 +115,64 @@ class ZenSessionService : Service() {
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
         ticking = false
+        unregisterUnlockReceiver()
         player.stop()
         callMonitor.stop()
         super.onDestroy()
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
+
+    /**
+     * Brings the Zen screen back every time the user unlocks during a session.
+     *
+     * Leaving the Zen screen locks the phone, but unless screen pinning was
+     * active the task that comes forward after unlock is whatever the user
+     * escaped to - the launcher, Settings, another app. Without this the lock
+     * costs one PIN entry and then the session is effectively over.
+     *
+     * USER_PRESENT cannot be declared in the manifest (implicit broadcast), so it
+     * is registered here, for exactly the lifetime of a running session. The
+     * relaunch relies on the same background-activity-start exemption as
+     * BootReceiver (SYSTEM_ALERT_WINDOW).
+     */
+    private val unlockReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (intent.action != Intent.ACTION_USER_PRESENT) return
+            if (!store.isActive || ZenState.sessionEnding) return
+            // Unlocking to take or make a call is allowed; the activity returns
+            // on its own once the call ends.
+            if (ZenState.inCall) return
+            try {
+                startActivity(ZenLockActivity.intent(context))
+            } catch (e: RuntimeException) {
+                Log.w(TAG, "Could not bring lock screen back after unlock", e)
+            }
+        }
+    }
+
+    private var unlockReceiverRegistered = false
+
+    private fun registerUnlockReceiver() {
+        if (unlockReceiverRegistered) return
+        // EXPORTED is required: USER_PRESENT is sent by SystemUI, which runs
+        // under its own app uid, so a NOT_EXPORTED receiver never hears it. This
+        // is safe because USER_PRESENT is a protected broadcast - no third-party
+        // app can send it to us.
+        ContextCompat.registerReceiver(
+            this,
+            unlockReceiver,
+            IntentFilter(Intent.ACTION_USER_PRESENT),
+            ContextCompat.RECEIVER_EXPORTED
+        )
+        unlockReceiverRegistered = true
+    }
+
+    private fun unregisterUnlockReceiver() {
+        if (!unlockReceiverRegistered) return
+        runCatching { unregisterReceiver(unlockReceiver) }
+        unlockReceiverRegistered = false
+    }
 
     private fun createChannel() {
         val channel = NotificationChannel(
