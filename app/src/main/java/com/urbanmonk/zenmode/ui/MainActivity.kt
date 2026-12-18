@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.urbanmonk.zenmode.admin.ZenDeviceAdminReceiver
+import com.urbanmonk.zenmode.session.SessionHistory
 import com.urbanmonk.zenmode.session.SessionStore
 import com.urbanmonk.zenmode.settings.ZenPrefs
 import com.urbanmonk.zenmode.ui.components.DurationWheelPicker
@@ -69,6 +70,14 @@ class MainActivity : ComponentActivity() {
         if (SessionStore(this).isActive) {
             startActivity(ZenLockActivity.intent(this))
             finish()
+            return
+        }
+
+        // Quick Settings tile / widget: start straight away at the last length,
+        // but only if a session could actually hold. Otherwise fall through to
+        // the home screen, which shows what is still missing.
+        if (intent.getBooleanExtra(EXTRA_QUICK_START, false) && isSetupComplete(this)) {
+            startSession(ZenPrefs(this).lastDurationSeconds)
             return
         }
 
@@ -95,8 +104,14 @@ class MainActivity : ComponentActivity() {
 
         /** Pre-selects the duration wheel, set when a start reminder is tapped. */
         const val EXTRA_PREFILL_SECONDS = "prefill_seconds"
+
+        /** Start immediately at the last-used length (tile and widget). */
+        const val EXTRA_QUICK_START = "quick_start"
     }
 }
+
+private fun isSetupComplete(context: Context): Boolean =
+    buildPrerequisites(context, {}, {}, {}).all { it.satisfied }
 
 private data class Prerequisite(
     val title: String,
@@ -144,6 +159,7 @@ private fun HomeScreen(onStart: (Int) -> Unit, prefillSeconds: Int? = null) {
 
     val sound = remember(refreshToken) { prefs.sound }
     val wallpaper = remember(refreshToken) { prefs.wallpaper }
+    val stats = remember(refreshToken) { FocusStats.load(SessionHistory(context)) }
     val outstanding = prerequisites.filterNot { it.satisfied }
     val setupComplete = outstanding.isEmpty()
     val durationValid = totalSeconds >= 60
@@ -192,7 +208,9 @@ private fun HomeScreen(onStart: (Int) -> Unit, prefillSeconds: Int? = null) {
             // The duration wheel is pointless until a session can actually start,
             // so during setup it only steals space from the actions below.
             if (setupComplete) {
-                Spacer(Modifier.height(28.dp))
+                Spacer(Modifier.height(20.dp))
+                StatsCard(stats)
+                Spacer(Modifier.height(20.dp))
                 DurationWheelPicker(
                     hours = hours,
                     minutes = minutes,

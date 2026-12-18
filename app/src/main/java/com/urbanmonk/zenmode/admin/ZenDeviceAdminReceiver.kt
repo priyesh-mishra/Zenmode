@@ -27,6 +27,7 @@ class ZenDeviceAdminReceiver : DeviceAdminReceiver() {
     override fun onDisabled(context: Context, intent: android.content.Intent) {
         // Without force-lock there is nothing left to enforce with, so do not
         // leave a session in a state that claims to be running.
+        SessionStore(context).abort()
         SessionStore(context).finish()
     }
 

@@ -96,6 +96,33 @@
             android:name=".schedule.ScheduleReceiver"
             android:exported="false" />
 
+        <!-- Quick Settings tile: one tap starts a session at the last length. -->
+        <service
+            android:name=".tile.ZenTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_zen_tile"
+            android:label="@string/tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+        </service>
+
+        <!-- Home-screen widget: today's focus, streak, one-tap start. -->
+        <receiver
+            android:name=".widget.ZenWidgetProvider"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/zen_widget_info" />
+        </receiver>
+
         <receiver
             android:name=".boot.BootReceiver"
             android:exported="true">

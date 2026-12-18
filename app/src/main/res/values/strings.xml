@@ -19,4 +19,17 @@
     <string name="notif_start_text">Tap to begin your %1$s session.</string>
     <string name="notif_action_cancel">Cancel</string>
     <string name="notif_action_keep">Keep</string>
+    <string name="tile_label">Zen session</string>
+    <string name="tile_subtitle_active">Focusing</string>
+
+    <string name="widget_description">Today\'s focus, your streak, and one-tap start.</string>
+    <!-- %1$s = focus time e.g. "1h 20m" -->
+    <string name="widget_today">Today %1$s</string>
+    <plurals name="widget_streak">
+        <item quantity="one">%d-day streak</item>
+        <item quantity="other">%d-day streak</item>
+    </plurals>
+    <!-- %1$s = length e.g. "30m" -->
+    <string name="widget_action_start">Begin %1$s</string>
+    <string name="widget_action_active">Focusing — open</string>
 </resources>

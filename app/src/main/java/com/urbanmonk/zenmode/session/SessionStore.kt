@@ -2,6 +2,7 @@ package com.urbanmonk.zenmode.session
 
 import android.content.Context
 import android.os.SystemClock
+import com.urbanmonk.zenmode.widget.ZenSurfaces
 import kotlin.math.max
 import kotlin.math.min
 
@@ -28,10 +29,13 @@ import kotlin.math.min
  */
 class SessionStore(context: Context) {
 
-    private val prefs = context.applicationContext
-        .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val appContext = context.applicationContext
+    private val prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-    private val lock = Any()
+    // Process-wide, not per instance: the lock activity and the service each
+    // hold their own SessionStore and both tick, and the active -> ended
+    // transition (which records history) must happen exactly once.
+    private val lock = LOCK
 
     val isActive: Boolean
         get() = prefs.getBoolean(KEY_ACTIVE, false)
@@ -51,6 +55,7 @@ class SessionStore(context: Context) {
             .putLong(KEY_LAST_WALL, System.currentTimeMillis())
             .apply()
         ZenState.reset()
+        ZenSurfaces.refresh(appContext)
     }
 
     /**
@@ -85,7 +90,32 @@ class SessionStore(context: Context) {
         if (remaining == 0L) editor.putBoolean(KEY_ACTIVE, false)
         editor.apply()
 
+        if (remaining == 0L) {
+            // The one place a session completes: record it while still holding
+            // the lock, so a second ticker sees isActive == false and skips.
+            SessionHistory(appContext).record(focusedMillis = totalMillis, completed = true)
+            ZenSurfaces.refresh(appContext)
+        }
+
         remaining
+    }
+
+    /**
+     * Ends the session before the timer ran out - the emergency exit, or device
+     * admin being switched off mid-session. Records the time actually spent as
+     * an early end, which does not count towards the streak.
+     */
+    fun abort() = synchronized(lock) {
+        if (!isActive) return@synchronized
+        tick()
+        if (!isActive) return@synchronized // ran out on this very tick
+        val focused = (totalMillis - remainingMillis).coerceAtLeast(0L)
+        prefs.edit()
+            .putBoolean(KEY_ACTIVE, false)
+            .putLong(KEY_REMAINING, 0L)
+            .apply()
+        SessionHistory(appContext).record(focusedMillis = focused, completed = false)
+        ZenSurfaces.refresh(appContext)
     }
 
     fun finish() = synchronized(lock) {
@@ -96,6 +126,7 @@ class SessionStore(context: Context) {
     }
 
     private companion object {
+        val LOCK = Any()
         const val PREFS_NAME = "zen_session"
         const val KEY_ACTIVE = "active"
         const val KEY_TOTAL = "total_ms"

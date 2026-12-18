@@ -10,6 +10,23 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -95,7 +112,7 @@ class ZenLockActivity : ComponentActivity() {
 
         remaining.value = store.remainingMillis
         val wallpaper = com.urbanmonk.zenmode.settings.ZenPrefs(this).wallpaper
-        setContent { LockScreen(remaining.value, wallpaper) }
+        setContent { LockScreen(remaining.value, wallpaper, onEndEarly = ::endEarly) }
     }
 
     override fun onResume() {
@@ -207,6 +224,19 @@ class ZenLockActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * The emergency exit. Reached only after a long deliberate hold on the Zen
+     * screen, so it is a real choice rather than a reflex - and it is recorded
+     * as an early end, which does not count towards the streak. Safer than the
+     * alternative people reach for, which is force-rebooting the phone.
+     */
+    private fun endEarly() {
+        if (ZenState.sessionEnding) return
+        ZenState.sessionEnding = true
+        store.abort()
+        endSession()
+    }
+
     private fun endSession() {
         ZenState.sessionEnding = true
         handler.removeCallbacksAndMessages(null)
@@ -230,8 +260,19 @@ class ZenLockActivity : ComponentActivity() {
 @Composable
 private fun LockScreen(
     remainingMillis: Long,
-    wallpaper: com.urbanmonk.zenmode.ui.wallpaper.ZenWallpaper
+    wallpaper: com.urbanmonk.zenmode.ui.wallpaper.ZenWallpaper,
+    onEndEarly: () -> Unit
 ) {
+    var endPanelOpen by remember { mutableStateOf(false) }
+
+    // A soft drop shadow rather than a heavier scrim: it buys legibility over an
+    // arbitrary photo without dulling the image behind it.
+    val glow = androidx.compose.ui.graphics.Shadow(
+        color = Color.Black.copy(alpha = 0.75f),
+        offset = androidx.compose.ui.geometry.Offset(0f, 2f),
+        blurRadius = 28f
+    )
+
     Box(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
@@ -242,14 +283,6 @@ private fun LockScreen(
             verticalArrangement = Arrangement.Center,
             modifier = Modifier.padding(32.dp)
         ) {
-            // A soft drop shadow rather than a heavier scrim: it buys legibility
-            // over an arbitrary photo without dulling the image behind it.
-            val glow = androidx.compose.ui.graphics.Shadow(
-                color = Color.Black.copy(alpha = 0.75f),
-                offset = androidx.compose.ui.geometry.Offset(0f, 2f),
-                blurRadius = 28f
-            )
-
             Text(
                 text = ZenSessionService.formatRemaining(remainingMillis),
                 color = Color(0xFFF7F9FC),
@@ -272,5 +305,111 @@ private fun LockScreen(
                 modifier = Modifier.padding(top = 48.dp)
             )
         }
+
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .systemBarsPadding()
+                .padding(horizontal = 24.dp, vertical = 20.dp)
+        ) {
+            if (endPanelOpen) {
+                EndEarlyPanel(onComplete = onEndEarly, onCancel = { endPanelOpen = false })
+            } else {
+                // Deliberately quiet: present for whoever needs it, not an
+                // invitation.
+                Text(
+                    text = "End early",
+                    color = Color(0x99B4BCC9),
+                    fontSize = 12.sp,
+                    style = androidx.compose.ui.text.TextStyle(shadow = glow),
+                    modifier = Modifier
+                        .clickable { endPanelOpen = true }
+                        .padding(12.dp)
+                )
+            }
+        }
+    }
+}
+
+private const val END_EARLY_HOLD_MS = 20_000
+
+/**
+ * Hold-to-confirm for leaving a session. Twenty seconds is long enough that it
+ * cannot be done on impulse, short enough for a real emergency. Letting go
+ * drains the progress back to zero.
+ */
+@Composable
+private fun EndEarlyPanel(onComplete: () -> Unit, onCancel: () -> Unit) {
+    val progress = remember { Animatable(0f) }
+    var holding by remember { mutableStateOf(false) }
+
+    LaunchedEffect(holding) {
+        if (holding) {
+            val left = ((1f - progress.value) * END_EARLY_HOLD_MS).toInt().coerceAtLeast(1)
+            progress.animateTo(1f, tween(durationMillis = left, easing = LinearEasing))
+            onComplete()
+        } else {
+            progress.animateTo(0f, tween(durationMillis = 500))
+        }
+    }
+
+    val secondsLeft = kotlin.math.ceil((1f - progress.value) * END_EARLY_HOLD_MS / 1000f).toInt()
+
+    com.urbanmonk.zenmode.ui.components.GlassCard(
+        modifier = Modifier.fillMaxWidth(),
+        contentPadding = 18.dp
+    ) {
+        Text(
+            "End this session early?",
+            color = Color(0xFFF7F9FC),
+            fontSize = 16.sp
+        )
+        Text(
+            "It will be recorded as ended early and won't count towards your streak.",
+            color = Color(0xFFA6AEBC),
+            fontSize = 12.sp,
+            modifier = Modifier.padding(top = 4.dp, bottom = 14.dp)
+        )
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(Color.White.copy(alpha = 0.10f))
+                .pointerInput(Unit) {
+                    detectTapGestures(onPress = {
+                        holding = true
+                        tryAwaitRelease()
+                        holding = false
+                    })
+                },
+            contentAlignment = Alignment.CenterStart
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .fillMaxWidth(progress.value)
+                    .background(Color(0x66E8907A))
+            )
+            Text(
+                text = if (holding) "Keep holding… ${secondsLeft}s" else "Press and hold for 20 seconds",
+                color = Color(0xFFF7F9FC),
+                fontSize = 14.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+
+        Text(
+            "Keep focusing",
+            color = Color(0xFF9BD8EE),
+            fontSize = 14.sp,
+            modifier = Modifier
+                .align(Alignment.CenterHorizontally)
+                .padding(top = 10.dp)
+                .clickable(onClick = onCancel)
+                .padding(10.dp)
+        )
     }
 }
