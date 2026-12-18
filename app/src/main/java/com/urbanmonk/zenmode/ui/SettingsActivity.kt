@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -30,6 +31,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.urbanmonk.zenmode.R
 import com.urbanmonk.zenmode.settings.ZenPrefs
+import com.urbanmonk.zenmode.billing.RankProtection
+import com.urbanmonk.zenmode.billing.RankProtectionBilling
+import com.urbanmonk.zenmode.session.SessionHistory
 import com.urbanmonk.zenmode.ui.components.Glass
 import com.urbanmonk.zenmode.ui.components.GlassBox
 import com.urbanmonk.zenmode.ui.components.GlassCard
@@ -38,15 +42,29 @@ import com.urbanmonk.zenmode.ui.components.ZenScaffold
 private const val SUPPORT_URL = "https://ko-fi.com/mad0xx"
 
 class SettingsActivity : ComponentActivity() {
+    private var billing: RankProtectionBilling? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        setContent { SettingsScreen(onDone = { finish() }) }
+        billing = RankProtectionBilling(this).also { it.connect() }
+        setContent { SettingsScreen(onDone = { finish() }, onBuyProtection = ::buyProtection) }
+    }
+
+    private fun buyProtection() {
+        if (billing?.buy(this) != true) {
+            Toast.makeText(this, "Rank protection isn't available right now. Try again later.", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    override fun onDestroy() {
+        billing?.close()
+        super.onDestroy()
     }
 }
 
 @Composable
-private fun SettingsScreen(onDone: () -> Unit) {
+private fun SettingsScreen(onDone: () -> Unit, onBuyProtection: () -> Unit) {
     val context = LocalContext.current
     val prefs = remember { ZenPrefs(context) }
 
@@ -93,6 +111,18 @@ private fun SettingsScreen(onDone: () -> Unit) {
             }
         }
     ) {
+        val history = remember { SessionHistory(context) }
+        SettingsRow(
+            label = "Rank protection",
+            value = if (RankProtection.active) {
+                "Active · ${history.freezesLeft()} of 5 streak freezes left this month"
+            } else {
+                "Never lose a rank, plus 5 streak freezes a month" +
+                    (RankProtection.price?.let { " · $it" } ?: "")
+            },
+            onClick = { if (!RankProtection.active) onBuyProtection() }
+        )
+
         SettingsRow(
             label = "Sound",
             value = sound.label,

@@ -8,6 +8,8 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import androidx.compose.runtime.LaunchedEffect
+import android.widget.Toast
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -52,6 +54,8 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.urbanmonk.zenmode.admin.ZenDeviceAdminReceiver
 import com.urbanmonk.zenmode.session.Ranks
+import com.urbanmonk.zenmode.billing.RankProtection
+import com.urbanmonk.zenmode.billing.RankProtectionBilling
 import com.urbanmonk.zenmode.session.SessionHistory
 import com.urbanmonk.zenmode.session.SessionStore
 import com.urbanmonk.zenmode.settings.ZenPrefs
@@ -62,6 +66,8 @@ import com.urbanmonk.zenmode.ui.components.formatDuration
 import com.urbanmonk.zenmode.ui.wallpaper.ZenBackground
 
 class MainActivity : ComponentActivity() {
+
+    private var billing: RankProtectionBilling? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -87,7 +93,21 @@ class MainActivity : ComponentActivity() {
         // pre-set and the user only has to confirm.
         val prefill = intent.getIntExtra(EXTRA_PREFILL_SECONDS, -1).takeIf { it > 0 }
 
-        setContent { HomeScreen(onStart = ::startSession, prefillSeconds = prefill) }
+        billing = RankProtectionBilling(this).also { it.connect() }
+        setContent {
+            HomeScreen(onStart = ::startSession, onBuyProtection = ::buyProtection, prefillSeconds = prefill)
+        }
+    }
+
+    private fun buyProtection() {
+        if (billing?.buy(this) != true) {
+            Toast.makeText(this, "Rank protection isn't available right now. Try again later.", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    override fun onDestroy() {
+        billing?.close()
+        super.onDestroy()
     }
 
     private fun startSession(totalSeconds: Int) {
@@ -124,7 +144,7 @@ private data class Prerequisite(
 )
 
 @Composable
-private fun HomeScreen(onStart: (Int) -> Unit, prefillSeconds: Int? = null) {
+private fun HomeScreen(onStart: (Int) -> Unit, onBuyProtection: () -> Unit, prefillSeconds: Int? = null) {
     val context = LocalContext.current
     val prefs = remember { ZenPrefs(context) }
 
@@ -163,14 +183,25 @@ private fun HomeScreen(onStart: (Int) -> Unit, prefillSeconds: Int? = null) {
     val wallpaper = remember(refreshToken) { prefs.wallpaper }
     val history = remember { SessionHistory(context) }
     val stats = remember(refreshToken) { FocusStats.load(history) }
-    val bestStreak = remember(refreshToken) { history.bestStreak }
+    // Reading the streak settles any missed days, so it comes before the rest.
+    val streak = remember(refreshToken) { history.streakDays }
+    var notice by remember { mutableStateOf(history.takeNotice()) }
+    LaunchedEffect(refreshToken) { if (notice == null) notice = history.takeNotice() }
+    val protectedRanks = RankProtection.active
+    // A purchase made while this screen is open can restore a rank: read again.
+    var wasProtected by remember { mutableStateOf(protectedRanks) }
+    LaunchedEffect(protectedRanks) {
+        if (protectedRanks && !wasProtected) refreshToken++
+        wasProtected = protectedRanks
+    }
+    val freezesLeft = if (protectedRanks) remember(refreshToken) { history.freezesLeft() } else null
     var showJourney by remember { mutableStateOf(false) }
     var showIntro by remember { mutableStateOf(!prefs.seenJourneyIntro) }
     var celebratedDays by remember(refreshToken) { mutableIntStateOf(history.celebratedRankDays) }
     // A rank earned since the last visit is celebrated once, here.
-    val rankUp = Ranks.earned(bestStreak)?.takeIf { it.days > celebratedDays }
+    val rankUp = Ranks.earned(streak)?.takeIf { it.days > celebratedDays }
     // Until that celebration has played, everything else still shows the old rank.
-    val shownBest = Ranks.revealedBest(bestStreak, celebratedDays)
+    val shownBest = Ranks.revealedBest(streak, celebratedDays)
     val outstanding = prerequisites.filterNot { it.satisfied }
     val setupComplete = outstanding.isEmpty()
     val durationValid = totalSeconds >= 60
@@ -189,7 +220,11 @@ private fun HomeScreen(onStart: (Int) -> Unit, prefillSeconds: Int? = null) {
                 onLater = { prefs.seenJourneyIntro = true; showIntro = false }
             )
         }
-        if (!showIntro) rankUp?.let { rank ->
+        // Then anything that happened to the streak while away.
+        if (!showIntro) notice?.let {
+            StreakNoticeDialog(it, history.freezesLeft(), onBuy = onBuyProtection, onDismiss = { notice = null })
+        }
+        if (!showIntro && notice == null) rankUp?.let { rank ->
             RankUpDialog(rank, onDismiss = {
                 history.celebratedRankDays = rank.days
                 celebratedDays = rank.days
@@ -237,7 +272,8 @@ private fun HomeScreen(onStart: (Int) -> Unit, prefillSeconds: Int? = null) {
                 Spacer(Modifier.height(20.dp))
                 RankCard(
                     bestStreak = shownBest,
-                    currentStreak = stats.streakDays,
+                    currentStreak = streak,
+                    freezesLeft = freezesLeft,
                     onClick = { showJourney = true }
                 )
                 Spacer(Modifier.height(12.dp))

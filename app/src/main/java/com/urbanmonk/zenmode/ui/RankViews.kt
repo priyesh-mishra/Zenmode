@@ -43,6 +43,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.urbanmonk.zenmode.R
+import com.urbanmonk.zenmode.billing.RankProtection
+import com.urbanmonk.zenmode.session.StreakNotice
 import com.urbanmonk.zenmode.session.Element
 import com.urbanmonk.zenmode.session.Rank
 import com.urbanmonk.zenmode.session.Ranks
@@ -64,7 +66,13 @@ private fun streakLabel(n: Int) = "$n-day streak"
 
 /** Home card: current rank, live streak, and how far the next rank is. */
 @Composable
-fun RankCard(bestStreak: Int, currentStreak: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun RankCard(
+    bestStreak: Int,
+    currentStreak: Int,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    freezesLeft: Int? = null
+) {
     val rank = Ranks.earned(bestStreak)
     val next = Ranks.next(bestStreak)
 
@@ -86,7 +94,11 @@ fun RankCard(bestStreak: Int, currentStreak: Int, onClick: () -> Unit, modifier:
                     color = Glass.textPrimary, fontSize = 17.sp, fontWeight = FontWeight.Medium
                 )
                 Text(
-                    if (currentStreak > 0) streakLabel(currentStreak) else "Finish a session today to start a streak",
+                    when {
+                        currentStreak <= 0 -> "Finish a session today to start a streak"
+                        freezesLeft != null -> "${streakLabel(currentStreak)} · ❄ ${if (freezesLeft == 1) "1 freeze" else "$freezesLeft freezes"} left"
+                        else -> streakLabel(currentStreak)
+                    },
                     color = Glass.textFaint, fontSize = 12.sp
                 )
                 if (next != null) {
@@ -133,7 +145,8 @@ fun JourneyDialog(bestStreak: Int, onDismiss: () -> Unit) {
                     Column(Modifier.weight(1f)) {
                         Text("Your journey", color = Glass.textPrimary, fontSize = 22.sp, fontWeight = FontWeight.Medium)
                         Text(
-                            "Best streak ${daysLabel(bestStreak)} · ranks are never lost",
+                            if (RankProtection.active) "${streakLabel(bestStreak)} · ranks protected"
+                            else "${streakLabel(bestStreak)} · miss a day and Bodhi starts over",
                             color = Glass.textFaint, fontSize = 12.sp
                         )
                     }
@@ -331,7 +344,10 @@ fun JourneyIntroDialog(onBegin: () -> Unit, onLater: () -> Unit) {
                     ladder.drop(1).take(4).forEach { RankBadge(it, size = 54.dp, locked = true, animate = false) }
                 }
                 Spacer(Modifier.height(6.dp))
-                Text("Ranks are never lost, even if a streak breaks.", color = Glass.textFaint, fontSize = 12.sp)
+                Text(
+                    "Miss a day and Bodhi starts over, unless your ranks are protected.",
+                    color = Glass.textFaint, fontSize = 12.sp, textAlign = TextAlign.Center
+                )
                 Spacer(Modifier.height(24.dp))
                 Text(
                     "Begin the journey",
@@ -350,4 +366,89 @@ fun JourneyIntroDialog(onBegin: () -> Unit, onLater: () -> Unit) {
             }
         }
     }
+}
+
+/**
+ * Shown once after missed days were settled: freezes used, a protected fall
+ * back to the start of the rank, or (free) a streak that ended.
+ */
+@Composable
+fun StreakNoticeDialog(notice: StreakNotice, freezesLeft: Int, onBuy: () -> Unit, onDismiss: () -> Unit) {
+    val bg = Color(0xFF080A0E)
+    // Buying from here restores the rank, which settles the notice.
+    LaunchedEffect(RankProtection.active) { if (RankProtection.active && notice is StreakNotice.Reset) onDismiss() }
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Box(Modifier.fillMaxSize().background(bg).systemBarsPadding(), contentAlignment = Alignment.Center) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(28.dp)) {
+                val (label, rank, locked) = when (notice) {
+                    is StreakNotice.Frozen -> Triple("STREAK FROZEN", Ranks.earned(notice.streak), false)
+                    is StreakNotice.FellBack -> Triple("RANK PROTECTED", Ranks.earned(notice.to), false)
+                    is StreakNotice.Reset -> Triple("STREAK ENDED", Ranks.earned(notice.from), true)
+                }
+                Text(label, color = Glass.textFaint, fontSize = 12.sp, letterSpacing = 3.sp)
+                Spacer(Modifier.height(18.dp))
+                RankBadge(rank ?: Ranks.ladder.first(), size = 220.dp, locked = locked)
+                Spacer(Modifier.height(22.dp))
+                val (title, body) = when (notice) {
+                    is StreakNotice.Frozen -> Pair(
+                        "Your streak is safe",
+                        "You missed ${daysLabel(notice.days)}, so ${if (notice.days == 1) "a streak freeze" else "${notice.days} streak freezes"} " +
+                            "kept your ${streakLabel(notice.streak)} going. $freezesLeft left this month."
+                    )
+                    is StreakNotice.FellBack -> Pair(
+                        "Bodhi kept ${rank?.name ?: "the rank"}",
+                        "You missed more days than your freezes could cover, so your streak went back from " +
+                            "day ${notice.from} to day ${notice.to}. Rank protection kept the rank."
+                    )
+                    is StreakNotice.Reset -> Pair(
+                        "Bodhi fell back to ${Ranks.ladder.first().name}",
+                        "You missed a day, so your ${streakLabel(notice.from)} ended. " +
+                            "Finish a session today to start evolving again."
+                    )
+                }
+                Text(title, color = Glass.textPrimary, fontSize = 24.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
+                Spacer(Modifier.height(10.dp))
+                Text(body, color = Glass.textSecondary, fontSize = 14.sp, textAlign = TextAlign.Center, lineHeight = 20.sp)
+                Spacer(Modifier.height(24.dp))
+                if (notice is StreakNotice.Reset && rank != null) {
+                    GlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = 16.dp) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                            Text("Rank protection", color = Glass.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                "Get ${rank.name} back now. Bodhi never loses a rank again, and 5 streak freezes " +
+                                    "a month cover the days you miss.",
+                                color = Glass.textSecondary, fontSize = 13.sp, textAlign = TextAlign.Center, lineHeight = 18.sp
+                            )
+                            Spacer(Modifier.height(14.dp))
+                            PillButton(
+                                RankProtection.price?.let { "Protect my ranks · $it" } ?: "Protect my ranks",
+                                onClick = onBuy
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "Start again", color = Glass.textSecondary, fontSize = 14.sp,
+                        modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onDismiss).padding(12.dp)
+                    )
+                } else {
+                    PillButton("Continue", onClick = onDismiss)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PillButton(text: String, onClick: () -> Unit) {
+    Text(
+        text,
+        color = Color(0xFF0D1015), fontSize = 15.sp, fontWeight = FontWeight.Medium,
+        modifier = Modifier
+            .clip(RoundedCornerShape(24.dp))
+            .background(Glass.textPrimary)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 32.dp, vertical = 12.dp)
+    )
 }
