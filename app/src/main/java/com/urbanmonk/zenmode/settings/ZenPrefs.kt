@@ -34,12 +34,18 @@ class ZenPrefs(context: Context) {
         get() = prefs.getInt(KEY_LAST_DURATION, DEFAULT_DURATION_SECONDS)
         set(value) = prefs.edit().putInt(KEY_LAST_DURATION, value).apply()
 
+    /** Whether the one-time "journey with Bodhi" update pop-up has been seen. */
+    var seenJourneyIntro: Boolean
+        get() = prefs.getBoolean(KEY_SEEN_JOURNEY_INTRO, false)
+        set(value) = prefs.edit().putBoolean(KEY_SEEN_JOURNEY_INTRO, value).apply()
+
     private companion object {
         const val PREFS_NAME = "zen_prefs"
         const val KEY_SOUND = "sound"
         const val KEY_WALLPAPER = "wallpaper"
         // New key name so an old minutes value can't be misread as seconds.
         const val KEY_LAST_DURATION = "last_duration_seconds"
+        const val KEY_SEEN_JOURNEY_INTRO = "seen_journey_intro"
         const val DEFAULT_DURATION_SECONDS = 30 * 60
     }
 }

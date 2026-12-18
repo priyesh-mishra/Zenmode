@@ -23,3 +23,6 @@ keystore.properties
 
 # Local Claude Code settings
 .claude/
+
+# Local demo recordings
+rank_demo.mp4

@@ -36,7 +36,23 @@ class SessionHistory(context: Context) {
             editor.putInt(KEY_ENDED_EARLY, endedEarlyCount + 1)
         }
         editor.apply()
+
+        if (completed) {
+            // Ranks follow the best streak ever reached, so it only ratchets up.
+            val streak = streakDays
+            if (streak > prefs.getInt(KEY_BEST_STREAK, 0)) {
+                prefs.edit().putInt(KEY_BEST_STREAK, streak).apply()
+            }
+        }
     }
+
+    /** Longest streak ever reached. Ranks are earned from this and never lost. */
+    val bestStreak: Int get() = maxOf(prefs.getInt(KEY_BEST_STREAK, 0), streakDays)
+
+    /** Days-threshold of the last rank whose unlock was celebrated (0 = none). */
+    var celebratedRankDays: Int
+        get() = prefs.getInt(KEY_CELEBRATED, 0)
+        set(value) = prefs.edit().putInt(KEY_CELEBRATED, value).apply()
 
     fun focusedOn(day: LocalDate): Long = prefs.getLong(KEY_DAY_MS + day, 0L)
 
@@ -84,6 +100,8 @@ class SessionHistory(context: Context) {
         const val KEY_TOTAL_MS = "total_ms"
         const val KEY_COMPLETED = "completed"
         const val KEY_ENDED_EARLY = "ended_early"
+        const val KEY_BEST_STREAK = "best_streak"
+        const val KEY_CELEBRATED = "celebrated_rank_days"
         const val MAX_STREAK_SCAN = 3650
     }
 }

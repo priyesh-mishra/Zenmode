@@ -39,6 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -50,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.urbanmonk.zenmode.admin.ZenDeviceAdminReceiver
+import com.urbanmonk.zenmode.session.Ranks
 import com.urbanmonk.zenmode.session.SessionHistory
 import com.urbanmonk.zenmode.session.SessionStore
 import com.urbanmonk.zenmode.settings.ZenPrefs
@@ -159,7 +161,16 @@ private fun HomeScreen(onStart: (Int) -> Unit, prefillSeconds: Int? = null) {
 
     val sound = remember(refreshToken) { prefs.sound }
     val wallpaper = remember(refreshToken) { prefs.wallpaper }
-    val stats = remember(refreshToken) { FocusStats.load(SessionHistory(context)) }
+    val history = remember { SessionHistory(context) }
+    val stats = remember(refreshToken) { FocusStats.load(history) }
+    val bestStreak = remember(refreshToken) { history.bestStreak }
+    var showJourney by remember { mutableStateOf(false) }
+    var showIntro by remember { mutableStateOf(!prefs.seenJourneyIntro) }
+    var celebratedDays by remember(refreshToken) { mutableIntStateOf(history.celebratedRankDays) }
+    // A rank earned since the last visit is celebrated once, here.
+    val rankUp = Ranks.earned(bestStreak)?.takeIf { it.days > celebratedDays }
+    // Until that celebration has played, everything else still shows the old rank.
+    val shownBest = Ranks.revealedBest(bestStreak, celebratedDays)
     val outstanding = prerequisites.filterNot { it.satisfied }
     val setupComplete = outstanding.isEmpty()
     val durationValid = totalSeconds >= 60
@@ -169,6 +180,21 @@ private fun HomeScreen(onStart: (Int) -> Unit, prefillSeconds: Int? = null) {
         // Heavier than the lock screen: this page carries small secondary labels
         // that a photo background otherwise swallows.
         ZenBackground(wallpaper, scrim = 1.7f)
+
+        if (showJourney) JourneyDialog(shownBest, onDismiss = { showJourney = false })
+        // The update pop-up comes first; any rank celebration waits behind it.
+        if (showIntro) {
+            JourneyIntroDialog(
+                onBegin = { prefs.seenJourneyIntro = true; showIntro = false; showJourney = true },
+                onLater = { prefs.seenJourneyIntro = true; showIntro = false }
+            )
+        }
+        if (!showIntro) rankUp?.let { rank ->
+            RankUpDialog(rank, onDismiss = {
+                history.celebratedRankDays = rank.days
+                celebratedDays = rank.days
+            })
+        }
 
         Column(
             modifier = Modifier
@@ -209,6 +235,12 @@ private fun HomeScreen(onStart: (Int) -> Unit, prefillSeconds: Int? = null) {
             // so during setup it only steals space from the actions below.
             if (setupComplete) {
                 Spacer(Modifier.height(20.dp))
+                RankCard(
+                    bestStreak = shownBest,
+                    currentStreak = stats.streakDays,
+                    onClick = { showJourney = true }
+                )
+                Spacer(Modifier.height(12.dp))
                 StatsCard(stats)
                 Spacer(Modifier.height(20.dp))
                 DurationWheelPicker(
