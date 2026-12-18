@@ -33,7 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.abs
 
-private val ITEM_HEIGHT = 46.dp
+private val ITEM_HEIGHT = 40.dp
 private const val VISIBLE_ROWS = 5          // odd, so one row sits dead-centre
 private const val HALF = VISIBLE_ROWS / 2
 private val COL_WIDTH = 76.dp

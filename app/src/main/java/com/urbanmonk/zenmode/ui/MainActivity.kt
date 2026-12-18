@@ -56,6 +56,7 @@ import com.urbanmonk.zenmode.admin.ZenDeviceAdminReceiver
 import com.urbanmonk.zenmode.session.Ranks
 import com.urbanmonk.zenmode.billing.RankProtection
 import com.urbanmonk.zenmode.billing.RankProtectionBilling
+import com.urbanmonk.zenmode.update.ForcedUpdate
 import com.urbanmonk.zenmode.session.SessionHistory
 import com.urbanmonk.zenmode.session.SessionStore
 import com.urbanmonk.zenmode.settings.ZenPrefs
@@ -68,6 +69,7 @@ import com.urbanmonk.zenmode.ui.wallpaper.ZenBackground
 class MainActivity : ComponentActivity() {
 
     private var billing: RankProtectionBilling? = null
+    private var updates: ForcedUpdate? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -94,6 +96,7 @@ class MainActivity : ComponentActivity() {
         val prefill = intent.getIntExtra(EXTRA_PREFILL_SECONDS, -1).takeIf { it > 0 }
 
         billing = RankProtectionBilling(this).also { it.connect() }
+        updates = ForcedUpdate(this)
         setContent {
             HomeScreen(onStart = ::startSession, onBuyProtection = ::buyProtection, prefillSeconds = prefill)
         }
@@ -103,6 +106,12 @@ class MainActivity : ComponentActivity() {
         if (billing?.buy(this) != true) {
             Toast.makeText(this, "Rank protection isn't available right now. Try again later.", Toast.LENGTH_LONG).show()
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Never during a session: the update waits until the user is back here.
+        if (!SessionStore(this).isActive) updates?.check()
     }
 
     override fun onDestroy() {
@@ -212,7 +221,7 @@ private fun HomeScreen(onStart: (Int) -> Unit, onBuyProtection: () -> Unit, pref
         // that a photo background otherwise swallows.
         ZenBackground(wallpaper, scrim = 1.7f)
 
-        if (showJourney) JourneyDialog(shownBest, onDismiss = { showJourney = false })
+        if (showJourney) JourneyDialog(shownBest, onBuy = onBuyProtection, onDismiss = { showJourney = false })
         // The update pop-up comes first; any rank celebration waits behind it.
         if (showIntro) {
             JourneyIntroDialog(
@@ -269,7 +278,7 @@ private fun HomeScreen(onStart: (Int) -> Unit, onBuyProtection: () -> Unit, pref
             // The duration wheel is pointless until a session can actually start,
             // so during setup it only steals space from the actions below.
             if (setupComplete) {
-                Spacer(Modifier.height(20.dp))
+                Spacer(Modifier.height(16.dp))
                 RankCard(
                     bestStreak = shownBest,
                     currentStreak = streak,
@@ -278,14 +287,14 @@ private fun HomeScreen(onStart: (Int) -> Unit, onBuyProtection: () -> Unit, pref
                 )
                 Spacer(Modifier.height(12.dp))
                 StatsCard(stats)
-                Spacer(Modifier.height(20.dp))
+                Spacer(Modifier.height(12.dp))
                 DurationWheelPicker(
                     hours = hours,
                     minutes = minutes,
                     seconds = seconds,
                     onChange = { h, m, s -> hours = h; minutes = m; seconds = s }
                 )
-                Spacer(Modifier.height(24.dp))
+                Spacer(Modifier.height(14.dp))
             } else {
                 Spacer(Modifier.height(20.dp))
             }
@@ -333,7 +342,7 @@ private fun HomeScreen(onStart: (Int) -> Unit, onBuyProtection: () -> Unit, pref
                 }
             }
 
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(16.dp))
 
             GlassCard(
                 modifier = Modifier.fillMaxWidth(),

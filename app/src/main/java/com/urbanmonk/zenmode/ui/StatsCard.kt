@@ -64,7 +64,7 @@ data class FocusStats(
 
 @Composable
 fun StatsCard(stats: FocusStats, modifier: Modifier = Modifier) {
-    GlassCard(modifier = modifier.fillMaxWidth(), contentPadding = 16.dp) {
+    GlassCard(modifier = modifier.fillMaxWidth(), contentPadding = 14.dp) {
         Row(modifier = Modifier.fillMaxWidth()) {
             Stat("Today", formatFocus(stats.todayMillis), Modifier.weight(1f))
             Stat(
@@ -76,10 +76,10 @@ fun StatsCard(stats: FocusStats, modifier: Modifier = Modifier) {
             Stat("All time", formatFocus(stats.totalMillis), Modifier.weight(1f))
         }
 
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(10.dp))
         WeekBars(stats.week)
 
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(6.dp))
         Text(
             text = when {
                 stats.completed == 0 && stats.endedEarly == 0 ->
@@ -112,7 +112,7 @@ private fun Stat(
 private fun WeekBars(week: List<Pair<LocalDate, Long>>) {
     val max = week.maxOfOrNull { it.second }?.takeIf { it > 0 } ?: 1L
     val today = LocalDate.now()
-    val barArea = 44.dp
+    val barArea = 22.dp
 
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -149,7 +149,7 @@ private fun WeekBars(week: List<Pair<LocalDate, Long>>) {
                     dayName.take(1),
                     color = if (day == today) Glass.textPrimary else Glass.textFaint,
                     fontSize = 10.sp,
-                    modifier = Modifier.padding(top = 4.dp)
+                    modifier = Modifier.padding(top = 2.dp)
                 )
             }
         }

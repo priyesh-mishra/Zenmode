@@ -117,8 +117,8 @@ private fun SettingsScreen(onDone: () -> Unit, onBuyProtection: () -> Unit) {
             value = if (RankProtection.active) {
                 "Active · ${history.freezesLeft()} of 5 streak freezes left this month"
             } else {
-                "Never lose a rank, plus 5 streak freezes a month" +
-                    (RankProtection.price?.let { " · $it" } ?: "")
+                "Never lose a rank, plus 5 streak freezes a month. " +
+                    (RankProtection.price?.let { "Tap to buy · $it" } ?: "Tap to buy")
             },
             onClick = { if (!RankProtection.active) onBuyProtection() }
         )

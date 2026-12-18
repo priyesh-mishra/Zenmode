@@ -136,7 +136,7 @@ fun RankCard(
 
 /** Full ladder: earned ranks lit, the rest greyed with their day count. */
 @Composable
-fun JourneyDialog(bestStreak: Int, onDismiss: () -> Unit) {
+fun JourneyDialog(bestStreak: Int, onBuy: () -> Unit, onDismiss: () -> Unit) {
     val current = Ranks.earned(bestStreak)
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(Modifier.fillMaxSize().background(Color(0xFF0D1015)).systemBarsPadding()) {
@@ -157,6 +157,7 @@ fun JourneyDialog(bestStreak: Int, onDismiss: () -> Unit) {
                 }
                 Spacer(Modifier.height(12.dp))
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (!RankProtection.active) item(key = "protect") { ProtectCard(onBuy) }
                     items(Ranks.ladder, key = { it.key }) { rank ->
                         JourneyRow(rank, earned = rank.days <= bestStreak, isCurrent = rank == current)
                     }
@@ -436,6 +437,24 @@ fun StreakNoticeDialog(notice: StreakNotice, freezesLeft: Int, onBuy: () -> Unit
                     PillButton("Continue", onClick = onDismiss)
                 }
             }
+        }
+    }
+}
+
+/** The standing offer at the top of the journey, until rank protection is bought. */
+@Composable
+private fun ProtectCard(onBuy: () -> Unit) {
+    GlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = 16.dp) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+            Text("Protect Bodhi's ranks", color = Glass.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+            Spacer(Modifier.height(4.dp))
+            Text(
+                "Never lose a rank when you miss a day, plus 5 automatic streak freezes every month. " +
+                    "One-time purchase.",
+                color = Glass.textSecondary, fontSize = 13.sp, textAlign = TextAlign.Center, lineHeight = 18.sp
+            )
+            Spacer(Modifier.height(14.dp))
+            PillButton(RankProtection.price?.let { "Buy · $it" } ?: "Buy", onClick = onBuy)
         }
     }
 }
