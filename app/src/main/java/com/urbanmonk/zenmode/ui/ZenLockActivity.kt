@@ -117,9 +117,11 @@ class ZenLockActivity : ComponentActivity() {
         // foreground service only gets While-In-Use capability if it is started
         // while the app is genuinely foreground, and without WIU the ambient
         // audio is silently muted on Android 17.
-        if (!serviceStarted) {
-            serviceStarted = true
-            ZenSessionService.start(this)
+        // Only while the session is live: a service started for a session that has
+        // already ended would stop without ever calling startForeground(), which
+        // the system punishes with ForegroundServiceDidNotStartInTimeException.
+        if (!serviceStarted && store.isActive) {
+            serviceStarted = ZenSessionService.start(this)
         }
 
         // Not while a call is live: re-pinning now would put the task back on top
@@ -154,7 +156,14 @@ class ZenLockActivity : ComponentActivity() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (!hasFocus) enforcer.enforce("window focus lost")
+        if (!hasFocus) {
+            enforcer.enforce("window focus lost")
+        } else if (resumed && !ZenState.inCall && !ZenState.sessionEnding) {
+            // onResume can run before the task is actually in front (unlock
+            // transition, keyguard), where startLockTask() is refused. Gaining
+            // window focus is the reliable "we are on top now" signal, so retry.
+            enterPinning()
+        }
     }
 
     override fun onDestroy() {
@@ -177,9 +186,12 @@ class ZenLockActivity : ComponentActivity() {
             if (am?.lockTaskModeState == android.app.ActivityManager.LOCK_TASK_MODE_NONE) {
                 startLockTask()
             }
-        } catch (e: IllegalStateException) {
-            // Pinning can be unavailable (disabled in Settings, or an OEM policy).
-            // Enforcement still works without it.
+        } catch (e: RuntimeException) {
+            // Pinning can be unavailable (disabled in Settings, or an OEM policy),
+            // and the system throws IllegalArgumentException "Invalid task, not in
+            // foreground" when we are resumed but not yet the top task - e.g. while
+            // the keyguard is still up. Enforcement works without pinning, and
+            // onWindowFocusChanged retries once we really are in front.
             Log.i(TAG, "Screen pinning unavailable", e)
         }
     }
@@ -190,7 +202,7 @@ class ZenLockActivity : ComponentActivity() {
             if (am?.lockTaskModeState != android.app.ActivityManager.LOCK_TASK_MODE_NONE) {
                 stopLockTask()
             }
-        } catch (e: IllegalStateException) {
+        } catch (e: RuntimeException) {
             Log.i(TAG, "stopLockTask failed", e)
         }
     }

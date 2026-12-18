@@ -10,6 +10,7 @@ import android.content.pm.ServiceInfo
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.urbanmonk.zenmode.R
 import com.urbanmonk.zenmode.audio.AmbientPlayer
@@ -60,16 +61,31 @@ class ZenSessionService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (!store.isActive) {
+        // startForeground() must come first, unconditionally. Every
+        // startForegroundService() call obliges the service to promote itself
+        // within a few seconds, even if it is about to stop - bailing out early
+        // (session already over by the time we run) crashes the process with
+        // ForegroundServiceDidNotStartInTimeException.
+        try {
+            startForeground(
+                NOTIFICATION_ID,
+                buildNotification(store.remainingMillis),
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
+            )
+        } catch (e: RuntimeException) {
+            // ForegroundServiceStartNotAllowedException / SecurityException when
+            // the OS refuses promotion (e.g. a sticky restart in the background).
+            // The lock activity keeps its own countdown, so the session survives.
+            Log.w(TAG, "startForeground refused", e)
             stopSelf()
             return START_NOT_STICKY
         }
 
-        startForeground(
-            NOTIFICATION_ID,
-            buildNotification(store.remainingMillis),
-            ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
-        )
+        if (!store.isActive) {
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            stopSelf()
+            return START_NOT_STICKY
+        }
 
         if (!ticking) {
             ticking = true
@@ -144,12 +160,20 @@ class ZenSessionService : Service() {
     }
 
     companion object {
+        private const val TAG = "ZenSessionService"
         private const val CHANNEL_ID = "zen_session"
         private const val NOTIFICATION_ID = 1001
         private const val TICK_INTERVAL_MS = 1_000L
 
-        fun start(context: Context) {
+        /** Returns false if the OS refused the start, so the caller can retry later. */
+        fun start(context: Context): Boolean = try {
             context.startForegroundService(Intent(context, ZenSessionService::class.java))
+            true
+        } catch (e: RuntimeException) {
+            // ForegroundServiceStartNotAllowedException if we are not considered
+            // foreground at this instant (resumed behind the keyguard, etc.).
+            Log.w(TAG, "Could not start session service", e)
+            false
         }
 
         fun stop(context: Context) {
