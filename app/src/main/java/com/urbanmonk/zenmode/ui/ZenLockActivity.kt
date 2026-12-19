@@ -298,12 +298,13 @@ private fun LockScreen(
             verticalArrangement = Arrangement.Center,
             modifier = Modifier.blur((10f * bodhiIn).dp).padding(32.dp)
         ) {
+            val can3d = remember { MeditateActivity.supported(context) }
             RankBadge(
                 rank, size = 96.dp,
                 modifier = Modifier
                     .padding(bottom = 28.dp)
                     .clip(androidx.compose.foundation.shape.CircleShape)
-                    .clickable { bodhiEverOpened = true; bodhiOpen = true }
+                    .then(if (can3d) Modifier.clickable { bodhiEverOpened = true; bodhiOpen = true } else Modifier)
             )
             Text(
                 text = ZenSessionService.formatRemaining(remainingMillis),

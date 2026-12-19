@@ -86,6 +86,11 @@ class MeditateActivity : ComponentActivity() {
     companion object {
         private const val EXTRA_RANK = "rank"
 
+        /** The 3D island needs OpenGL ES 3.0; the few phones without it just keep the flat badge. */
+        fun supported(context: Context): Boolean =
+            (context.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager)
+                .deviceConfigurationInfo.reqGlEsVersion >= 0x30000
+
         fun intent(context: Context, rank: Rank?): Intent =
             Intent(context, MeditateActivity::class.java).putExtra(EXTRA_RANK, (rank ?: Ranks.ladder.first()).key)
     }

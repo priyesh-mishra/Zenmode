@@ -284,7 +284,9 @@ private fun HomeScreen(onStart: (Int) -> Unit, onBuyProtection: () -> Unit, pref
                     currentStreak = streak,
                     freezesLeft = freezesLeft,
                     onClick = { showJourney = true },
-                    onBadgeClick = { context.startActivity(MeditateActivity.intent(context, Ranks.earned(shownBest))) }
+                    onBadgeClick = if (MeditateActivity.supported(context)) {
+                        { context.startActivity(MeditateActivity.intent(context, Ranks.earned(shownBest))) }
+                    } else null
                 )
                 Spacer(Modifier.height(12.dp))
                 StatsCard(stats)
