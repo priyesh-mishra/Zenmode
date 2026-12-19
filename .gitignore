@@ -26,3 +26,5 @@ keystore.properties
 
 # Local demo recordings
 rank_demo.mp4
+
+__pycache__/

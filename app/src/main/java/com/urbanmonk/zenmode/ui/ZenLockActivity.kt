@@ -39,6 +39,8 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -264,6 +266,17 @@ private fun LockScreen(
     onEndEarly: () -> Unit
 ) {
     var endPanelOpen by remember { mutableStateOf(false) }
+    // Bodhi keeps you company: tap him to see him meditate on his island.
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val rank = remember {
+        val history = com.urbanmonk.zenmode.session.SessionHistory(context)
+        com.urbanmonk.zenmode.session.Ranks.earned(
+            com.urbanmonk.zenmode.session.Ranks.revealedBest(history.streakDays, history.celebratedRankDays)
+        ) ?: com.urbanmonk.zenmode.session.Ranks.ladder.first()
+    }
+    var bodhiOpen by remember { mutableStateOf(false) }
+    var bodhiEverOpened by remember { mutableStateOf(false) }
+    var bodhiIn by remember { mutableStateOf(0f) }
 
     // A soft drop shadow rather than a heavier scrim: it buys legibility over an
     // arbitrary photo without dulling the image behind it.
@@ -277,12 +290,21 @@ private fun LockScreen(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
-        com.urbanmonk.zenmode.ui.wallpaper.ZenBackground(wallpaper)
+        // Everything behind the island softens while it is up (blur needs Android 12+).
+        val behind = Modifier.fillMaxSize().blur((10f * bodhiIn).dp)
+        Box(behind) { com.urbanmonk.zenmode.ui.wallpaper.ZenBackground(wallpaper) }
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
-            modifier = Modifier.padding(32.dp)
+            modifier = Modifier.blur((10f * bodhiIn).dp).padding(32.dp)
         ) {
+            RankBadge(
+                rank, size = 96.dp,
+                modifier = Modifier
+                    .padding(bottom = 28.dp)
+                    .clip(androidx.compose.foundation.shape.CircleShape)
+                    .clickable { bodhiEverOpened = true; bodhiOpen = true }
+            )
             Text(
                 text = ZenSessionService.formatRemaining(remainingMillis),
                 color = Color(0xFFF7F9FC),
@@ -312,7 +334,9 @@ private fun LockScreen(
                 .systemBarsPadding()
                 .padding(horizontal = 24.dp, vertical = 20.dp)
         ) {
-            if (endPanelOpen) {
+            if (bodhiOpen) {
+                // Nothing here while Bodhi's island is up.
+            } else if (endPanelOpen) {
                 EndEarlyPanel(onComplete = onEndEarly, onCancel = { endPanelOpen = false })
             } else {
                 // Deliberately quiet: present for whoever needs it, not an
@@ -325,6 +349,22 @@ private fun LockScreen(
                     modifier = Modifier
                         .clickable { endPanelOpen = true }
                         .padding(12.dp)
+                )
+            }
+        }
+
+        // The 3D engine is made on the first tap and then kept for the rest of
+        // the session, so closing the island never tears it down (see BodhiIsland).
+        if (bodhiEverOpened) {
+            val engine = io.github.sceneview.rememberEngine()
+            val modelLoader = io.github.sceneview.rememberModelLoader(engine)
+            if (bodhiOpen) {
+                BodhiIsland(
+                    rank,
+                    onClose = { bodhiOpen = false; bodhiIn = 0f },
+                    onProgress = { bodhiIn = it },
+                    engine = engine,
+                    modelLoader = modelLoader
                 )
             }
         }

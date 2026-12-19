@@ -14,4 +14,13 @@
              "the session ended". -->
         <item name="android:windowAnimationStyle">@null</item>
     </style>
+
+    <!-- Bodhi's island floats over the home screen, which stays visible behind
+         a dimmed see-through window. The screen animates itself in and out. -->
+    <style name="Theme.ZenMode.Overlay" parent="Theme.ZenMode">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
 </resources>

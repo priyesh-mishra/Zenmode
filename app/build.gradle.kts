@@ -24,8 +24,8 @@ android {
         // TelephonyCallback (call detection) and modern AudioTrack builders need 31+.
         minSdk = 31
         targetSdk = 36
-        versionCode = 7
-        versionName = "0.3.1"
+        versionCode = 8
+        versionName = "0.3.2"
     }
 
     signingConfigs {
@@ -79,6 +79,7 @@ dependencies {
     implementation(libs.play.app.update.ktx)
     // app-update pulls in an old Fragment that mishandles activity results.
     implementation(libs.androidx.fragment)
+    implementation(libs.sceneview)
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)

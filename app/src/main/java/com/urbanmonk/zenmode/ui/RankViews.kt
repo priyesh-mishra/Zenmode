@@ -14,6 +14,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -71,7 +72,8 @@ fun RankCard(
     currentStreak: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    freezesLeft: Int? = null
+    freezesLeft: Int? = null,
+    onBadgeClick: (() -> Unit)? = null
 ) {
     val rank = Ranks.earned(bestStreak)
     val next = Ranks.next(bestStreak)
@@ -79,7 +81,9 @@ fun RankCard(
     GlassCard(modifier = modifier.fillMaxWidth(), contentPadding = 14.dp, onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             // Cross-fade when a new rank replaces the old one.
-            Crossfade(targetState = rank, animationSpec = tween(700), label = "rank") { shown ->
+            // Tapping Bodhi opens him meditating in 3D.
+            val badgeTap = if (onBadgeClick != null) Modifier.clip(CircleShape).clickable(onClick = onBadgeClick) else Modifier
+            Crossfade(targetState = rank, animationSpec = tween(700), label = "rank", modifier = badgeTap) { shown ->
                 if (shown != null) {
                     RankBadge(shown, size = 76.dp)
                 } else {

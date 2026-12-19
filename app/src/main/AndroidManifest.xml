@@ -72,6 +72,13 @@
             android:label="@string/app_name"
             android:theme="@style/Theme.ZenMode" />
 
+        <activity
+            android:name=".ui.MeditateActivity"
+            android:exported="false"
+            android:label="@string/app_name"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.ZenMode.Overlay" />
+
         <service
             android:name=".service.ZenSessionService"
             android:exported="false"
