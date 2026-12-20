@@ -36,7 +36,7 @@
     <string name="action_allow">Erlauben</string>
     <string name="action_cancel">Abbrechen</string>
     <string name="action_later">Später</string>
-    <string name="protection_unavailable">Rangschutz ist gerade nicht verfügbar. Versuch es später noch einmal.</string>
+    <string name="protection_unavailable">Google Play konnte nicht geöffnet werden. Versuche es erneut.</string>
     <string name="dot_join">%1$s · %2$s</string>
     <string name="wallpaper_live_suffix">%1$s (animiert)</string>
     <string name="home_tagline">Wer geht, sperrt den Bildschirm. Anrufe kommen trotzdem durch.</string>

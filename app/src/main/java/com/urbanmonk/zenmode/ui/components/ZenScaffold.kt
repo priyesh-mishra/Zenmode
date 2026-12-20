@@ -1,7 +1,10 @@
 package com.urbanmonk.zenmode.ui.components
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.text.font.FontFamily
+import com.urbanmonk.zenmode.ui.CinemaPanel
+import com.urbanmonk.zenmode.ui.GoldAction
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -10,7 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -39,21 +42,19 @@ fun ZenScaffold(
     wallpaper: ZenWallpaper,
     actionLabel: String? = null,
     onAction: () -> Unit,
-    /** Pinned to the page rather than the scrolling body, e.g. a corner action. */
-    overlay: @Composable BoxScope.() -> Unit = {},
+    hero: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
-        // Heavier than the lock screen: these pages carry small secondary labels
-        // that a photo background otherwise swallows.
-        ZenBackground(wallpaper, scrim = 1.8f)
+        ZenBackground(wallpaper, scrim = 1.2f)
 
         Column(
-            modifier = Modifier
+            modifier = Modifier.align(Alignment.TopCenter).widthIn(max = 580.dp)
                 .fillMaxSize()
-                .systemBarsPadding()
+                .safeDrawingPadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 22.dp, vertical = 16.dp)
+                .padding(horizontal = 16.dp, vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -63,28 +64,35 @@ fun ZenScaffold(
                     Text(
                         title,
                         color = Glass.textPrimary,
-                        fontSize = 26.sp,
+                        fontFamily = FontFamily.Serif,
+                        fontSize = 28.sp,
                         fontWeight = FontWeight.Medium
                     )
                     if (subtitle != null) {
                         Text(
                             subtitle,
-                            color = Glass.textFaint,
+                            color = Glass.textSecondary,
                             fontSize = 12.sp,
                             modifier = Modifier.padding(top = 2.dp)
                         )
                     }
                 }
-                GlassCard(corner = 18.dp, contentPadding = 12.dp, onClick = onAction) {
-                    Text(actionLabel ?: stringResource(R.string.action_done), color = Glass.textSecondary, fontSize = 13.sp)
-                }
+                GoldAction(
+                    text = actionLabel ?: stringResource(R.string.action_done),
+                    compact = true,
+                    onClick = onAction
+                )
             }
 
             Spacer(Modifier.height(26.dp))
-            content()
+            hero?.let {
+                Spacer(Modifier.weight(1f))
+                it()
+                Spacer(Modifier.height(24.dp))
+            }
+            CinemaPanel(padding = 12.dp, content = content)
             Spacer(Modifier.height(32.dp))
         }
 
-        overlay()
     }
 }

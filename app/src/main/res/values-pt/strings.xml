@@ -36,7 +36,7 @@
     <string name="action_allow">Permitir</string>
     <string name="action_cancel">Cancelar</string>
     <string name="action_later">Mais tarde</string>
-    <string name="protection_unavailable">A proteção de nível não está disponível agora. Tente novamente mais tarde.</string>
+    <string name="protection_unavailable">Não foi possível abrir o Google Play. Tente de novo.</string>
     <string name="dot_join">%1$s · %2$s</string>
     <string name="wallpaper_live_suffix">%1$s (animado)</string>
     <string name="home_tagline">Sair bloqueia a tela. As chamadas ainda chegam até você.</string>

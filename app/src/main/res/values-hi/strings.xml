@@ -36,7 +36,7 @@
     <string name="action_allow">अनुमति दें</string>
     <string name="action_cancel">रद्द करें</string>
     <string name="action_later">बाद में</string>
-    <string name="protection_unavailable">रैंक सुरक्षा अभी उपलब्ध नहीं है। बाद में फिर कोशिश करें।</string>
+    <string name="protection_unavailable">Google Play नहीं खुला। फिर कोशिश करें।</string>
     <string name="dot_join">%1$s · %2$s</string>
     <string name="wallpaper_live_suffix">%1$s (लाइव)</string>
     <string name="home_tagline">बाहर जाने पर स्क्रीन लॉक हो जाती है। कॉल फिर भी आएंगी।</string>

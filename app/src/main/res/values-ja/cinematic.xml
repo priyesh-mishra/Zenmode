@@ -1,0 +1,31 @@
+<resources>
+    <string name="premium_active">Premium 有効</string>
+    <string name="premium_once">買い切り</string>
+    <string name="premium_environments">ボーディの世界</string>
+    <string name="premium_fire">火</string>
+    <string name="premium_water">水</string>
+    <string name="premium_air">風</string>
+    <string name="premium_wallpapers">Premium ライブ壁紙</string>
+    <string name="premium_wallpaper_access">さらに多くのライブ壁紙を利用できます</string>
+    <string name="premium_rank">1日休んでも最高ランクを維持できます。</string>
+    <string name="freeze_title">連続記録の凍結</string>
+    <string name="freeze_info">毎月5回まで自動で凍結します。休んだ日ごとに1回分を使い、足りない場合は現在のランクの初日まで記録が戻ることがあります。</string>
+    <string name="premium_details">Premium を見る</string>
+    <string name="premium_restore">購入済みですか？ Zen Mode を開くと Google Play が自動で確認します。</string>
+    <string name="premium_included">Premium に含まれます</string>
+    <string name="premium_island_locked">石の島は Premium 限定です。セッション後にホームから Premium を開いてください。</string>
+    <string name="about_title">アプリについて</string>
+    <string name="weekly_focus">毎日の集中時間（分）</string>
+    <string name="visit_bodhi">ボーディに会う</string>
+    <string name="view_rank_card">マイランクカード</string>
+    <string name="share_rank_card">カードを共有</string>
+    <string name="rank_share_error">共有できませんでした。もう一度お試しください。</string>
+    <string name="chapter_earth">大地</string>
+    <string name="chapter_ultimate">究極</string>
+    <string name="collection_count">%2$d個中%1$d個獲得</string>
+    <string name="collection_locked">ロック中</string>
+    <string name="collection_earned">獲得済み</string>
+    <string name="previous_rank">前のランク</string>
+    <string name="next_rank">次のランク</string>
+    <string name="replay_rank">進化をもう一度見る</string>
+</resources>

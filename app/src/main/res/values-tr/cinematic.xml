@@ -1,0 +1,31 @@
+<resources>
+    <string name="premium_active">Premium etkin</string>
+    <string name="premium_once">Tek seferlik satın alma</string>
+    <string name="premium_environments">Bodhi’nin dünyaları</string>
+    <string name="premium_fire">Ateş</string>
+    <string name="premium_water">Su</string>
+    <string name="premium_air">Hava</string>
+    <string name="premium_wallpapers">Premium canlı duvar kâğıtları</string>
+    <string name="premium_wallpaper_access">Daha fazla canlı duvar kâğıdına erişim</string>
+    <string name="premium_rank">Bir gün kaçırsan da en yüksek rütbeni koru.</string>
+    <string name="freeze_title">Seri dondurma</string>
+    <string name="freeze_info">Her ay beş otomatik dondurma hakkın var. Kaçırdığın her gün bir hak kullanılır. Hakların yetmezse seri mevcut rütbenin ilk gününe dönebilir.</string>
+    <string name="premium_details">Premium’u gör</string>
+    <string name="premium_restore">Zaten satın aldın mı? Zen Mode açıldığında Google Play otomatik olarak kontrol eder.</string>
+    <string name="premium_included">Premium’a dahil</string>
+    <string name="premium_island_locked">Taş adası Premium’a özeldir. Seanstan sonra ana ekrandan Premium’u aç.</string>
+    <string name="about_title">Uygulama hakkında</string>
+    <string name="weekly_focus">Günlük odak · dakika</string>
+    <string name="visit_bodhi">Bodhi’yi ziyaret et</string>
+    <string name="view_rank_card">Rütbe kartım</string>
+    <string name="share_rank_card">Kartı paylaş</string>
+    <string name="rank_share_error">Paylaşılamadı. Tekrar deneyin.</string>
+    <string name="chapter_earth">Toprak</string>
+    <string name="chapter_ultimate">Zirve</string>
+    <string name="collection_count">%1$d / %2$d kazanıldı</string>
+    <string name="collection_locked">Kilitli</string>
+    <string name="collection_earned">Kazanıldı</string>
+    <string name="previous_rank">Önceki rütbe</string>
+    <string name="next_rank">Sonraki rütbe</string>
+    <string name="replay_rank">Gelişimi tekrar izle</string>
+</resources>

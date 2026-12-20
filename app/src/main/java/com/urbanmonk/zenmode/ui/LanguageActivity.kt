@@ -63,7 +63,7 @@ class LanguageActivity : ComponentActivity() {
 private fun LanguageScreen(onPick: (String?) -> Unit, onDone: () -> Unit) {
     val context = LocalContext.current
     val selected = remember { AppLanguage.selectedTag(context) }
-    val appLocale = context.resources.configuration.locales[0]
+    val appLocale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
 
     ZenScaffold(
         title = stringResource(R.string.language_title),
@@ -114,7 +114,7 @@ private fun LanguageRow(name: String, detail: String?, selected: Boolean, onClic
                 }
             }
             if (selected) {
-                Text("●", color = Glass.accent, fontSize = 13.sp)
+                Text("✓", color = Glass.accent, fontSize = 18.sp)
             }
         }
     }

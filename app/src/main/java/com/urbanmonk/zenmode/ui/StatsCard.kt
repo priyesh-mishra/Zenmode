@@ -24,12 +24,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.urbanmonk.zenmode.R
 import com.urbanmonk.zenmode.session.SessionHistory
 import com.urbanmonk.zenmode.ui.components.Glass
-import com.urbanmonk.zenmode.ui.components.GlassCard
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
@@ -72,7 +72,7 @@ data class FocusStats(
 @Composable
 fun StatsCard(stats: FocusStats, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    GlassCard(modifier = modifier.fillMaxWidth(), contentPadding = 14.dp) {
+    Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(modifier = Modifier.fillMaxWidth()) {
             Stat(stringResource(R.string.stats_today), formatFocus(context, stats.todayMillis), Modifier.weight(1f))
             Stat(
@@ -85,6 +85,9 @@ fun StatsCard(stats: FocusStats, modifier: Modifier = Modifier) {
         }
 
         Spacer(Modifier.height(10.dp))
+        Text(stringResource(R.string.weekly_focus), color = Glass.textSecondary,
+            fontSize = 12.sp, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(6.dp))
         WeekBars(stats.week)
 
         Spacer(Modifier.height(6.dp))
@@ -98,7 +101,8 @@ fun StatsCard(stats: FocusStats, modifier: Modifier = Modifier) {
                     stringResource(R.string.stats_completed_and_early, stats.completed, stats.endedEarly)
             },
             color = Glass.textFaint,
-            fontSize = 11.sp
+            textAlign = TextAlign.Center,
+            fontSize = 12.sp
         )
     }
 }
@@ -110,9 +114,10 @@ private fun Stat(
     modifier: Modifier = Modifier,
     valueColor: Color = Glass.textPrimary
 ) {
-    Column(modifier = modifier) {
-        Text(label, color = Glass.textFaint, fontSize = 11.sp)
-        Text(value, color = valueColor, fontSize = 17.sp, fontWeight = FontWeight.Medium)
+    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(label, color = Glass.textFaint, fontSize = 12.sp, textAlign = TextAlign.Center)
+        Text(value, color = valueColor, fontSize = 17.sp, fontWeight = FontWeight.Medium,
+            textAlign = TextAlign.Center)
     }
 }
 
@@ -120,7 +125,7 @@ private fun Stat(
 private fun WeekBars(week: List<Pair<LocalDate, Long>>) {
     val max = week.maxOfOrNull { it.second }?.takeIf { it > 0 } ?: 1L
     val today = LocalDate.now()
-    val barArea = 22.dp
+    val barArea = 42.dp
 
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -139,6 +144,7 @@ private fun WeekBars(week: List<Pair<LocalDate, Long>>) {
                     .weight(1f)
                     .semantics { contentDescription = description }
             ) {
+                Text((millis / 60_000L).toString(), color = Glass.textSecondary, fontSize = 12.sp)
                 Box(
                     modifier = Modifier.height(barArea).width(14.dp),
                     contentAlignment = Alignment.BottomCenter
@@ -160,7 +166,7 @@ private fun WeekBars(week: List<Pair<LocalDate, Long>>) {
                 Text(
                     initial,
                     color = if (day == today) Glass.textPrimary else Glass.textFaint,
-                    fontSize = 10.sp,
+                    fontSize = 12.sp,
                     modifier = Modifier.padding(top = 2.dp)
                 )
             }

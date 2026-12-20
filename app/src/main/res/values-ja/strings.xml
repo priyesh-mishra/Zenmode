@@ -35,7 +35,7 @@
     <string name="action_allow">許可</string>
     <string name="action_cancel">キャンセル</string>
     <string name="action_later">あとで</string>
-    <string name="protection_unavailable">ランク保護は現在ご利用いただけません。しばらくしてからもう一度お試しください。</string>
+    <string name="protection_unavailable">Google Play を開けませんでした。もう一度お試しください。</string>
     <string name="dot_join">%1$s · %2$s</string>
     <string name="wallpaper_live_suffix">%1$s（ライブ）</string>
     <string name="home_tagline">離れると画面がロックされます。電話は引き続き受けられます。</string>

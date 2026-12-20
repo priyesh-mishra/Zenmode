@@ -76,7 +76,7 @@ private fun WallpaperScreen(onDone: () -> Unit) {
         wallpaper = wallpaper,
         onAction = onDone
     ) {
-        ZenWallpaper.entries.chunked(3).forEach { row ->
+        ZenWallpaper.entries.chunked(2).forEach { row ->
             Row(
                 modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -86,7 +86,7 @@ private fun WallpaperScreen(onDone: () -> Unit) {
                     val hasPhoto = photoStamp > 0L
                     Column(modifier = Modifier.weight(1f)) {
                         GlassBox(
-                            modifier = Modifier.fillMaxWidth().aspectRatio(0.72f),
+                            modifier = Modifier.fillMaxWidth().aspectRatio(1.15f),
                             corner = 16.dp,
                             selected = option == wallpaper,
                             onClick = {
@@ -104,20 +104,16 @@ private fun WallpaperScreen(onDone: () -> Unit) {
                                 }
                             }
                         ) {
-                            // Every live thumbnail animates. A still preview of a
-                            // moving wallpaper tells you nothing, and several are
-                            // indistinguishable frozen.
-                            ZenBackground(wallpaper = option, animated = true)
+                            // The page already plays the selected wallpaper. Use posters for the grid.
+                            ZenBackground(wallpaper = option, animated = false)
                         }
-                        Row(
-                            modifier = Modifier.padding(top = 6.dp, start = 2.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                        Column(
+                            modifier = Modifier.padding(top = 6.dp, start = 2.dp)
                         ) {
                             Text(
-                                stringResource(option.label),
+                                (if (option == wallpaper) "✓  " else "") + stringResource(option.label),
                                 color = if (option == wallpaper) Glass.textPrimary else Glass.textFaint,
-                                fontSize = 11.sp
+                                fontSize = 14.sp
                             )
                             val badge = when {
                                 isUserPhoto && !hasPhoto -> stringResource(R.string.wallpaper_badge_choose)
@@ -126,13 +122,13 @@ private fun WallpaperScreen(onDone: () -> Unit) {
                                 else -> null
                             }
                             if (badge != null) {
-                                Text(badge, color = Glass.accent, fontSize = 9.sp)
+                                Text(badge, color = Glass.accent, fontSize = 12.sp)
                             }
                         }
                     }
                 }
-                // Keep the last row aligned when it is not a full three.
-                repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                // Keep the last row aligned when it is not a full pair.
+                repeat(2 - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }

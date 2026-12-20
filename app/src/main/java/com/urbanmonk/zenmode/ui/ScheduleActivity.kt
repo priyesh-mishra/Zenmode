@@ -11,6 +11,18 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -173,23 +185,25 @@ private fun ScheduleScreen(onDone: () -> Unit) {
             modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
         )
         Row(
-            modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp).selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Repeat.entries.forEach { option ->
                 val selected = repeat == option
-                GlassCard(
-                    modifier = Modifier.weight(1f),
-                    corner = 12.dp,
-                    contentPadding = 10.dp,
-                    selected = selected,
-                    onClick = { repeat = option }
+                val shape = RoundedCornerShape(50)
+                Box(
+                    modifier = Modifier.weight(1f).clip(shape)
+                        .background(if (selected) Glass.accent else Color.Transparent)
+                        .background(Glass.fill).border(1.dp, Glass.edge, shape)
+                        .selectable(selected, role = Role.RadioButton) { repeat = option }
+                        .heightIn(min = 48.dp).padding(horizontal = 6.dp, vertical = 8.dp),
+                    contentAlignment = Alignment.Center
                 ) {
                     Text(
                         stringResource(option.label),
-                        color = if (selected) Glass.accent else Glass.textSecondary,
+                        color = if (selected) Color(0xFF102132) else Glass.textSecondary,
                         fontSize = 13.sp,
-                        modifier = Modifier.align(Alignment.CenterHorizontally)
+                        textAlign = TextAlign.Center
                     )
                 }
             }
@@ -235,27 +249,14 @@ private fun ScheduleScreen(onDone: () -> Unit) {
 
         // Schedule action.
         val valid = totalSeconds >= 60
-        GlassCard(
-            modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp),
-            selected = valid,
-            contentPadding = 18.dp,
-            onClick = {
-                if (valid) {
-                    prefs.lastDurationSeconds = totalSeconds
-                    val session = store.add(hour, minute, totalSeconds, repeat)
-                    Scheduler.arm(context, session)
-                    refreshToken++
-                }
-            }
-        ) {
-            Text(
-                stringResource(if (valid) R.string.schedule_action else R.string.home_min_duration),
-                color = if (valid) Glass.textPrimary else Glass.textFaint,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Medium,
-                modifier = Modifier.align(Alignment.CenterHorizontally)
-            )
+        GoldAction(stringResource(if (valid) R.string.schedule_action else R.string.home_min_duration),
+            enabled = valid) {
+            prefs.lastDurationSeconds = totalSeconds
+            val session = store.add(hour, minute, totalSeconds, repeat)
+            Scheduler.arm(context, session)
+            refreshToken++
         }
+        Spacer(Modifier.height(24.dp))
 
         // Upcoming list.
         if (upcoming.isNotEmpty()) {
@@ -315,8 +316,11 @@ private fun UpcomingRow(
                 )
             }
             Spacer(Modifier.width(12.dp))
-            GlassCard(corner = 12.dp, contentPadding = 8.dp, onClick = onCancel) {
-                Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.action_cancel), tint = Glass.textFaint, modifier = Modifier.size(18.dp))
+            IconButton(onClick = onCancel, modifier = Modifier.size(48.dp)
+                .background(Glass.fill, RoundedCornerShape(50))
+                .border(1.dp, Glass.edge, RoundedCornerShape(50))) {
+                Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.action_cancel),
+                    tint = Glass.textPrimary, modifier = Modifier.size(20.dp))
             }
         }
     }

@@ -35,7 +35,7 @@
     <string name="action_allow">Cho phép</string>
     <string name="action_cancel">Hủy</string>
     <string name="action_later">Để sau</string>
-    <string name="protection_unavailable">Bảo vệ cấp bậc hiện không khả dụng. Hãy thử lại sau.</string>
+    <string name="protection_unavailable">Không mở được Google Play. Hãy thử lại.</string>
     <string name="dot_join">%1$s · %2$s</string>
     <string name="wallpaper_live_suffix">%1$s (động)</string>
     <string name="home_tagline">Rời đi sẽ khóa màn hình. Cuộc gọi vẫn đến được với bạn.</string>

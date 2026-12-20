@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -36,10 +35,12 @@ import androidx.compose.ui.unit.sp
 import com.urbanmonk.zenmode.R
 import kotlin.math.abs
 
-private val ITEM_HEIGHT = 40.dp
-private const val VISIBLE_ROWS = 5          // odd, so one row sits dead-centre
+private val itemHeight
+    @Composable get() = with(androidx.compose.ui.platform.LocalDensity.current) {
+        40.sp.toDp().coerceAtLeast(40.dp)
+    }
+private const val VISIBLE_ROWS = 3          // odd, so one row sits dead-centre
 private const val HALF = VISIBLE_ROWS / 2
-private val COL_WIDTH = 76.dp
 
 /**
  * A clock-style time picker: three scroll wheels for hours, minutes and seconds.
@@ -65,15 +66,15 @@ fun DurationWheelPicker(
             // Selection band, aligned with the centre row of all three wheels.
             Box(
                 Modifier
-                    .width(COL_WIDTH * 3 + 16.dp)
-                    .height(ITEM_HEIGHT)
+                    .fillMaxWidth()
+                    .height(itemHeight)
                     .clip(RoundedCornerShape(14.dp))
-                    .background(Color.White.copy(alpha = 0.07f))
+                    .background(Color.White.copy(alpha = 0.14f))
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Wheel(range = 0..24, selected = hours) { onChange(it, minutes, seconds) }
-                Wheel(range = 0..59, selected = minutes) { onChange(hours, it, seconds) }
-                Wheel(range = 0..59, selected = seconds) { onChange(hours, minutes, it) }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Wheel(Modifier.weight(1f), range = 0..24, selected = hours) { onChange(it, minutes, seconds) }
+                Wheel(Modifier.weight(1f), range = 0..59, selected = minutes) { onChange(hours, it, seconds) }
+                Wheel(Modifier.weight(1f), range = 0..59, selected = seconds) { onChange(hours, minutes, it) }
             }
         }
         Row(
@@ -84,9 +85,9 @@ fun DurationWheelPicker(
                 Text(
                     text = stringResource(label),
                     color = Glass.textFaint,
-                    fontSize = 11.sp,
+                    fontSize = 13.sp,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.width(COL_WIDTH)
+                    modifier = Modifier.weight(1f)
                 )
             }
         }
@@ -95,6 +96,7 @@ fun DurationWheelPicker(
 
 @Composable
 private fun Wheel(
+    modifier: Modifier,
     range: IntRange,
     selected: Int,
     onValueChange: (Int) -> Unit
@@ -134,28 +136,27 @@ private fun Wheel(
         state = state,
         flingBehavior = fling,
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .width(COL_WIDTH)
-            .height(ITEM_HEIGHT * VISIBLE_ROWS)
+        modifier = modifier
+            .height(itemHeight * VISIBLE_ROWS)
     ) {
-        items(HALF) { Spacer(Modifier.height(ITEM_HEIGHT)) }
+        items(HALF) { Spacer(Modifier.height(itemHeight)) }
         itemsIndexed(values) { index, value ->
             val isCenter = index == centeredIndex
             Box(
                 modifier = Modifier
-                    .height(ITEM_HEIGHT)
+                    .height(itemHeight)
                     .fillMaxWidth(),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = "%02d".format(value),
-                    color = if (isCenter) Glass.textPrimary else Glass.textFaint.copy(alpha = 0.4f),
+                    color = if (isCenter) Glass.textPrimary else Glass.textFaint.copy(alpha = 0.8f),
                     fontSize = if (isCenter) 30.sp else 20.sp,
                     fontWeight = if (isCenter) FontWeight.Medium else FontWeight.Normal
                 )
             }
         }
-        items(HALF) { Spacer(Modifier.height(ITEM_HEIGHT)) }
+        items(HALF) { Spacer(Modifier.height(itemHeight)) }
     }
 }
 

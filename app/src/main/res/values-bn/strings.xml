@@ -36,7 +36,7 @@
     <string name="action_allow">অনুমতি দিন</string>
     <string name="action_cancel">বাতিল</string>
     <string name="action_later">পরে</string>
-    <string name="protection_unavailable">র‍্যাঙ্ক সুরক্ষা এখন পাওয়া যাচ্ছে না। পরে আবার চেষ্টা করুন।</string>
+    <string name="protection_unavailable">Google Play খোলা যায়নি। আবার চেষ্টা করুন।</string>
     <string name="dot_join">%1$s · %2$s</string>
     <string name="wallpaper_live_suffix">%1$s (লাইভ)</string>
     <string name="home_tagline">বেরিয়ে গেলে স্ক্রিন লক হয়ে যায়। কল তবুও আসবে।</string>

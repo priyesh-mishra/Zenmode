@@ -1,0 +1,31 @@
+<resources>
+    <string name="premium_active">பிரீமியம் செயலில் உள்ளது</string>
+    <string name="premium_once">ஒருமுறை வாங்குதல்</string>
+    <string name="premium_environments">போதியின் சூழல்கள்</string>
+    <string name="premium_fire">நெருப்பு</string>
+    <string name="premium_water">நீர்</string>
+    <string name="premium_air">காற்று</string>
+    <string name="premium_wallpapers">பிரீமியம் நேரடி வால்பேப்பர்கள்</string>
+    <string name="premium_wallpaper_access">கூடுதல் நேரடி வால்பேப்பர்களுக்கான அணுகல்</string>
+    <string name="premium_rank">ஒரு நாள் தவறினாலும் உயர்ந்த தரத்தைத் தக்கவையுங்கள்.</string>
+    <string name="freeze_title">தொடர் முடக்கம்</string>
+    <string name="freeze_info">மாதம் ஐந்து தானியங்கி முடக்கங்கள். தவறிய ஒவ்வொரு நாளுக்கும் ஒன்று பயன்படும். போதவில்லை என்றால் தொடர் தற்போதைய தரத்தின் முதல் நாளுக்குத் திரும்பலாம்.</string>
+    <string name="premium_details">பிரீமியத்தைப் பார்க்க</string>
+    <string name="premium_restore">ஏற்கெனவே வாங்கிவிட்டீர்களா? Zen Mode திறக்கும்போது Google Play சரிபார்க்கும்.</string>
+    <string name="premium_included">பிரீமியத்தில் உள்ளது</string>
+    <string name="premium_island_locked">கல் தீவு பிரீமியத்திற்கு மட்டும். அமர்வு முடிந்ததும் முகப்பில் பிரீமியத்தைத் திறக்கவும்.</string>
+    <string name="about_title">செயலி பற்றி</string>
+    <string name="weekly_focus">தினசரி கவனம் · நிமிடங்கள்</string>
+    <string name="visit_bodhi">போதியைச் சந்திக்க</string>
+    <string name="view_rank_card">என் தர அட்டை</string>
+    <string name="share_rank_card">அட்டையைப் பகிர்</string>
+    <string name="rank_share_error">பகிர முடியவில்லை. மீண்டும் முயலவும்.</string>
+    <string name="chapter_earth">நிலம்</string>
+    <string name="chapter_ultimate">உச்சம்</string>
+    <string name="collection_count">%2$d இல் %1$d பெற்றவை</string>
+    <string name="collection_locked">பூட்டப்பட்டது</string>
+    <string name="collection_earned">பெற்றது</string>
+    <string name="previous_rank">முந்தைய நிலை</string>
+    <string name="next_rank">அடுத்த நிலை</string>
+    <string name="replay_rank">மாற்றத்தை மீண்டும் காண்க</string>
+</resources>

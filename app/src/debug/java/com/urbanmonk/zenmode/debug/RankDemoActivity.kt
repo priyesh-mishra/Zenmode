@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.sp
 import com.urbanmonk.zenmode.session.Rank
 import com.urbanmonk.zenmode.session.Ranks
 import com.urbanmonk.zenmode.settings.AppLanguage
+import com.urbanmonk.zenmode.ui.JourneyDialog
 import com.urbanmonk.zenmode.ui.RankBadge
 import com.urbanmonk.zenmode.ui.RankCard
 import com.urbanmonk.zenmode.ui.RankUpDialog
@@ -38,6 +39,7 @@ import kotlinx.coroutines.delay
  * bar, badge glow and rank-up pop-up can be seen moving. Not in release builds.
  *
  *   adb shell am start -n com.urbanmonk.zenmode/.debug.RankDemoActivity
+ * Add --ei earnedDay 7 to preview an unlock and replay it from the collection.
  */
 class RankDemoActivity : ComponentActivity() {
 
@@ -47,7 +49,17 @@ class RankDemoActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        val preview = Ranks.earned(intent.getIntExtra("earnedDay", -1))?.takeIf { it.days > 0 }
         setContent {
+            if (preview != null) {
+                var unlocking by remember { mutableStateOf(true) }
+                if (unlocking) {
+                    RankUpDialog(preview) { unlocking = false }
+                } else {
+                    JourneyDialog(preview.days, onBuy = {}, onDismiss = { finish() })
+                }
+                return@setContent
+            }
             var day by remember { mutableIntStateOf(0) }
             var rankUp by remember { mutableStateOf<Rank?>(null) }
             var celebrated by remember { mutableIntStateOf(0) }

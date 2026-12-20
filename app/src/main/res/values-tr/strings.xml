@@ -36,7 +36,7 @@
     <string name="action_allow">İzin ver</string>
     <string name="action_cancel">İptal</string>
     <string name="action_later">Sonra</string>
-    <string name="protection_unavailable">Rütbe koruması şu anda kullanılamıyor. Daha sonra tekrar deneyin.</string>
+    <string name="protection_unavailable">Google Play açılamadı. Tekrar deneyin.</string>
     <string name="dot_join">%1$s · %2$s</string>
     <string name="wallpaper_live_suffix">%1$s (canlı)</string>
     <string name="home_tagline">Çıkmak ekranı kilitler. Aramalar yine de ulaşır.</string>

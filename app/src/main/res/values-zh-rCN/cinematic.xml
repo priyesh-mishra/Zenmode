@@ -1,0 +1,31 @@
+<resources>
+    <string name="premium_active">Premium 已启用</string>
+    <string name="premium_once">一次性购买</string>
+    <string name="premium_environments">菩提的世界</string>
+    <string name="premium_fire">火</string>
+    <string name="premium_water">水</string>
+    <string name="premium_air">风</string>
+    <string name="premium_wallpapers">Premium 动态壁纸</string>
+    <string name="premium_wallpaper_access">使用更多动态壁纸</string>
+    <string name="premium_rank">即使错过一天，也能保留最高等级。</string>
+    <string name="freeze_title">连续记录冻结</string>
+    <string name="freeze_info">每月可自动冻结 5 次，每错过一天消耗一次。如果次数不足，连续天数可能回退至当前等级的第一天。</string>
+    <string name="premium_details">查看 Premium</string>
+    <string name="premium_restore">已购买？打开 Zen Mode 时，Google Play 会自动核实。</string>
+    <string name="premium_included">Premium 已包含</string>
+    <string name="premium_island_locked">石岛为 Premium 专属。专注结束后，请从首页打开 Premium。</string>
+    <string name="about_title">关于应用</string>
+    <string name="weekly_focus">每日专注时长（分钟）</string>
+    <string name="visit_bodhi">探访菩提</string>
+    <string name="view_rank_card">我的等级卡</string>
+    <string name="share_rank_card">分享卡片</string>
+    <string name="rank_share_error">分享失败，请重试。</string>
+    <string name="chapter_earth">大地</string>
+    <string name="chapter_ultimate">终极</string>
+    <string name="collection_count">已获得 %1$d/%2$d</string>
+    <string name="collection_locked">未解锁</string>
+    <string name="collection_earned">已获得</string>
+    <string name="previous_rank">上一等级</string>
+    <string name="next_rank">下一等级</string>
+    <string name="replay_rank">重播进化</string>
+</resources>

@@ -40,7 +40,7 @@
     <string name="action_allow">سماح</string>
     <string name="action_cancel">إلغاء</string>
     <string name="action_later">لاحقًا</string>
-    <string name="protection_unavailable">حماية الرتبة غير متاحة الآن. حاول لاحقًا.</string>
+    <string name="protection_unavailable">تعذر فتح Google Play. حاول مجددًا.</string>
     <string name="dot_join">%1$s · %2$s</string>
     <string name="wallpaper_live_suffix">%1$s (متحركة)</string>
     <string name="home_tagline">المغادرة تقفل الشاشة. المكالمات تصلك رغم ذلك.</string>

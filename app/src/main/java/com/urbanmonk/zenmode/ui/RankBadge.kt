@@ -257,7 +257,7 @@ private val greyscale = ColorFilter.colorMatrix(ColorMatrix().apply { setToSatur
 /** Drop-in illustrated art, if the app ships a `rank_<key>` drawable. */
 @SuppressLint("DiscouragedApi")
 @Composable
-private fun rememberRankArt(key: String, fallback: String?): Int? {
+internal fun rememberRankArt(key: String, fallback: String?): Int? {
     val context = LocalContext.current
     return remember(key, fallback) {
         fun find(name: String) =

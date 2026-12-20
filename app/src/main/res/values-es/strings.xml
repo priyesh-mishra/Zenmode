@@ -36,7 +36,7 @@
     <string name="action_allow">Permitir</string>
     <string name="action_cancel">Cancelar</string>
     <string name="action_later">Más tarde</string>
-    <string name="protection_unavailable">La protección de rango no está disponible ahora. Inténtalo más tarde.</string>
+    <string name="protection_unavailable">No se pudo abrir Google Play. Inténtalo de nuevo.</string>
     <string name="dot_join">%1$s · %2$s</string>
     <string name="wallpaper_live_suffix">%1$s (animado)</string>
     <string name="home_tagline">Si sales, la pantalla se bloquea. Las llamadas siguen entrando.</string>

@@ -36,7 +36,7 @@
     <string name="action_allow">Consenti</string>
     <string name="action_cancel">Annulla</string>
     <string name="action_later">Più tardi</string>
-    <string name="protection_unavailable">La protezione del grado non è disponibile al momento. Riprova più tardi.</string>
+    <string name="protection_unavailable">Impossibile aprire Google Play. Riprova.</string>
     <string name="dot_join">%1$s · %2$s</string>
     <string name="wallpaper_live_suffix">%1$s (animato)</string>
     <string name="home_tagline">Uscire blocca lo schermo. Le chiamate arrivano comunque.</string>

@@ -4,6 +4,13 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.widget.Toast
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
+import com.urbanmonk.zenmode.billing.RankProtection
+import com.urbanmonk.zenmode.billing.RankProtectionBilling
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -15,7 +22,6 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -78,7 +84,7 @@ import kotlinx.coroutines.launch
  * prayer; tap him and he shrugs, touches his heart or nods, then prays again.
  * There are two islands, the blossom island and the Earth stone sanctuary;
  * a switch at the top swaps between them, and the last choice is remembered.
- * Until one is chosen, Earth ranks start on the sanctuary.
+ * For Premium owners, Earth ranks default to the sanctuary.
  *
  * Models live in assets/bodhi3d, made in Meshy and prepared with
  * tools/bodhi3d (shrink_glb.py, split_tree.py, make_meshy_scene.py).
@@ -93,7 +99,24 @@ class MeditateActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val rank = Ranks.ladder.firstOrNull { it.key == intent.getStringExtra(EXTRA_RANK) } ?: Ranks.ladder.first()
-        setContent { BodhiIsland(rank, onClose = { finish(); overridePendingTransition(0, 0) }, blurWindowBehind = true) }
+        setContent {
+            var showPremium by remember { mutableStateOf(false) }
+            BodhiIsland(rank, onClose = { finish(); overridePendingTransition(0, 0) },
+                blurWindowBehind = true, onPremium = { showPremium = true })
+            if (showPremium) {
+                val billing = remember { RankProtectionBilling(this) }
+                DisposableEffect(billing) {
+                    billing.connect()
+                    onDispose { billing.close() }
+                }
+                DetailDialog(DetailPage.PREMIUM, remember { ZenPrefs(this).wallpaper },
+                    onDismiss = { showPremium = false }, onBuy = {
+                        if (!billing.buy(this)) {
+                            Toast.makeText(this, R.string.protection_unavailable, Toast.LENGTH_LONG).show()
+                        }
+                    })
+            }
+        }
     }
 
     companion object {
@@ -297,6 +320,7 @@ fun BodhiIsland(
     rank: Rank,
     onClose: () -> Unit,
     blurWindowBehind: Boolean = false,
+    onPremium: (() -> Unit)? = null,
     onProgress: (Float) -> Unit = {},
     // A caller that adds and removes the island while its own screen stays open
     // must own these: SceneView frees the engine before the models when they go
@@ -306,7 +330,9 @@ fun BodhiIsland(
 ) {
     val context = LocalContext.current
     val prefs = remember { ZenPrefs(context) }
-    var earth by remember { mutableStateOf(prefs.earthIsland ?: (rank.element == Element.EARTH)) }
+    var selectedEarth by remember { mutableStateOf(prefs.earthIsland) }
+    // Derive the effective scene on every ownership change, including refunds.
+    val earth = showStoneIsland(RankProtection.active, selectedEarth, rank.element)
     var switched by remember { mutableStateOf(false) }
     val sounds = remember { IslandSounds.get(context) }
     // A new island is a new scene. The engine and model loader live out here,
@@ -317,9 +343,13 @@ fun BodhiIsland(
             isEarth = earth,
             switched = switched,
             onSwitch = { toEarth ->
-                if (toEarth != earth) {
+                if (toEarth && !RankProtection.active) {
+                    // Never launch Play or leave an enforced focus session.
+                    if (onPremium != null) onPremium()
+                    else Toast.makeText(context, R.string.premium_island_locked, Toast.LENGTH_SHORT).show()
+                } else if (toEarth != earth) {
                     switched = true
-                    earth = toEarth
+                    selectedEarth = toEarth
                     prefs.earthIsland = toEarth
                 }
             },
@@ -564,7 +594,7 @@ private fun IslandView(
     }
     BackHandler(onBack = close)
     // Soft blur of the home screen behind, where the phone supports it (Android 12+).
-    val activity = LocalContext.current as? android.app.Activity
+    val activity = androidx.activity.compose.LocalActivity.current
     LaunchedEffect(activity) {
         snapshotFlow { chrome() }.collect(onProgress)
     }
@@ -708,48 +738,14 @@ private fun IslandView(
             }
         )
 
-        // Same frosted glass as the rest of the app, so it sits in the tint.
-        GlassBox(
-            corner = 20.dp,
-            selected = true,
-            onClick = close,
+        Box(
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .alpha(chrome())
                 .systemBarsPadding()
                 .padding(horizontal = 20.dp, vertical = 12.dp)
         ) {
-            Text(
-                stringResource(R.string.action_close), color = Glass.textPrimary, fontSize = 15.sp,
-                modifier = Modifier.padding(horizontal = 18.dp, vertical = 9.dp)
-            )
-        }
-
-        // Which island: the same two everywhere, including during a session.
-        GlassBox(
-            corner = 20.dp,
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .alpha(chrome())
-                .systemBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 12.dp)
-        ) {
-            Row(Modifier.padding(4.dp)) {
-                listOf(false to R.string.island_name_novice, true to R.string.island_name_earth).forEach { (earth, label) ->
-                    val on = earth == isEarth
-                    Text(
-                        stringResource(label),
-                        color = if (on) Color.Black else Glass.textPrimary,
-                        fontSize = 14.sp,
-                        fontWeight = if (on) FontWeight.Medium else FontWeight.Normal,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(if (on) Color.White.copy(alpha = 0.9f) else Color.Transparent)
-                            .clickable(enabled = !on) { onSwitch(earth) }
-                            .padding(horizontal = 14.dp, vertical = 6.dp)
-                    )
-                }
-            }
+            CloseAction(close)
         }
 
         Column(
@@ -757,7 +753,7 @@ private fun IslandView(
                 .align(Alignment.BottomCenter)
                 .alpha(chrome())
                 .systemBarsPadding()
-                .padding(bottom = 28.dp),
+                .padding(horizontal = 16.dp, vertical = 14.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
@@ -769,9 +765,29 @@ private fun IslandView(
                     .background(Glass.fill)
                     .padding(horizontal = 14.dp, vertical = 8.dp)
             )
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(10.dp))
             Text(stringResource(rank.name), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Medium)
-            Text(stringResource(rank.motto), color = Color.White.copy(alpha = 0.75f), fontSize = 13.sp)
+            Text(stringResource(rank.motto), color = Glass.textSecondary, fontSize = 13.sp)
+            Spacer(Modifier.height(12.dp))
+            GlassBox(corner = 28.dp, modifier = Modifier.widthIn(max = 360.dp)) {
+                Row(Modifier.padding(4.dp).fillMaxWidth()) {
+                    listOf(false to R.string.island_name_novice, true to R.string.island_name_earth).forEach { (stone, label) ->
+                        val selected = stone == isEarth
+                        Row(
+                            Modifier.weight(1f).clip(RoundedCornerShape(24.dp))
+                                .background(if (selected) Glass.textPrimary else Color.Transparent)
+                                .selectable(selected, role = Role.Tab) { onSwitch(stone) }
+                                .heightIn(min = 48.dp).padding(horizontal = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Center
+                        ) {
+                            if (stone && !RankProtection.active) Crown(20.dp, stringResource(R.string.premium_title))
+                            Text(stringResource(label), color = if (selected) Color.Black else Glass.textPrimary,
+                                fontSize = 15.sp, modifier = Modifier.padding(horizontal = 5.dp))
+                        }
+                    }
+                }
+            }
         }
     }
 }

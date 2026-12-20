@@ -26,7 +26,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -198,7 +200,7 @@ private fun HomeScreen(onStart: (Int) -> Unit, onBuyProtection: () -> Unit, pref
         )
     }
 
-    val sound = remember(refreshToken) { prefs.sound }
+    var showPremium by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     val wallpaper = remember(refreshToken) { prefs.wallpaper }
     val history = remember { SessionHistory(context) }
     val stats = remember(refreshToken) { FocusStats.load(history) }
@@ -229,9 +231,11 @@ private fun HomeScreen(onStart: (Int) -> Unit, onBuyProtection: () -> Unit, pref
     Box(modifier = Modifier.fillMaxSize()) {
         // Heavier than the lock screen: this page carries small secondary labels
         // that a photo background otherwise swallows.
-        ZenBackground(wallpaper, scrim = 1.7f)
+        ZenBackground(wallpaper, scrim = 1.15f)
 
-        if (showJourney) JourneyDialog(shownBest, onBuy = onBuyProtection, onDismiss = { showJourney = false })
+        if (showPremium) DetailDialog(DetailPage.PREMIUM, wallpaper,
+            onDismiss = { showPremium = false }, onBuy = onBuyProtection)
+        if (!showPremium && showJourney) JourneyDialog(shownBest, onBuy = { showPremium = true }, onDismiss = { showJourney = false })
         // The update pop-up comes first; any rank celebration waits behind it.
         if (showIntro) {
             JourneyIntroDialog(
@@ -240,10 +244,10 @@ private fun HomeScreen(onStart: (Int) -> Unit, onBuyProtection: () -> Unit, pref
             )
         }
         // Then anything that happened to the streak while away.
-        if (!showIntro) notice?.let {
-            StreakNoticeDialog(it, history.freezesLeft(), onBuy = onBuyProtection, onDismiss = { notice = null })
+        if (!showPremium && !showIntro && !showJourney) notice?.let {
+            StreakNoticeDialog(it, history.freezesLeft(), onBuy = { showPremium = true }, onDismiss = { notice = null })
         }
-        if (!showIntro && notice == null) rankUp?.let { rank ->
+        if (!showPremium && !showIntro && !showJourney && notice == null) rankUp?.let { rank ->
             RankUpDialog(rank, onDismiss = {
                 history.celebratedRankDays = rank.days
                 celebratedDays = rank.days
@@ -251,150 +255,75 @@ private fun HomeScreen(onStart: (Int) -> Unit, onBuyProtection: () -> Unit, pref
         }
 
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .systemBarsPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 22.dp, vertical = 16.dp),
+            modifier = Modifier.align(Alignment.TopCenter).widthIn(max = 580.dp).fillMaxSize()
+                .safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        stringResource(R.string.app_name),
-                        color = Glass.textPrimary,
-                        fontSize = 26.sp,
-                        fontWeight = FontWeight.Medium
-                    )
-                    Text(
-                        stringResource(R.string.home_tagline),
-                        color = Glass.textFaint,
-                        fontSize = 12.sp,
-                        modifier = Modifier.padding(top = 2.dp)
-                    )
-                }
-                GlassCard(
-                    corner = 18.dp,
-                    contentPadding = 12.dp,
-                    onClick = { settingsLauncher.launch(Intent(context, SettingsActivity::class.java)) }
-                ) {
-                    Text(stringResource(R.string.home_settings), color = Glass.textSecondary, fontSize = 13.sp)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.app_name), color = Glass.textPrimary, fontSize = 28.sp,
+                    fontFamily = FontFamily.Serif, modifier = Modifier.weight(1f))
+                HomeTools(onPremium = { showPremium = true }) {
+                    settingsLauncher.launch(Intent(context, SettingsActivity::class.java))
                 }
             }
-
-            // The duration wheel is pointless until a session can actually start,
-            // so during setup it only steals space from the actions below.
+            Text(stringResource(R.string.home_tagline), color = Glass.textSecondary, fontSize = 13.sp,
+                modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
+            Spacer(Modifier.height(16.dp))
             if (setupComplete) {
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.weight(1f))
                 RankCard(
-                    bestStreak = shownBest,
-                    currentStreak = streak,
-                    freezesLeft = freezesLeft,
+                    bestStreak = shownBest, currentStreak = streak, freezesLeft = freezesLeft,
                     onClick = { showJourney = true },
                     onBadgeClick = if (MeditateActivity.supported(context)) {
                         { context.startActivity(MeditateActivity.intent(context, Ranks.earned(shownBest))) }
                     } else null
                 )
-                Spacer(Modifier.height(12.dp))
-                StatsCard(stats)
-                Spacer(Modifier.height(12.dp))
-                DurationWheelPicker(
-                    hours = hours,
-                    minutes = minutes,
-                    seconds = seconds,
-                    onChange = { h, m, s -> hours = h; minutes = m; seconds = s }
-                )
-                Spacer(Modifier.height(14.dp))
-            } else {
-                Spacer(Modifier.height(20.dp))
+                Spacer(Modifier.height(16.dp))
             }
-
-            GlassCard(
-                modifier = Modifier.fillMaxWidth(),
-                onClick = { settingsLauncher.launch(Intent(context, SettingsActivity::class.java)) }
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(stringResource(R.string.home_sound), color = Glass.textFaint, fontSize = 11.sp)
-                        Text(stringResource(sound.label), color = Glass.textPrimary, fontSize = 15.sp)
-                    }
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(stringResource(R.string.home_background), color = Glass.textFaint, fontSize = 11.sp)
-                        Text(
-                            wallpaperName(wallpaper),
-                            color = Glass.textPrimary,
-                            fontSize = 15.sp
-                        )
+            CinemaPanel(padding = 16.dp) {
+                if (setupComplete) {
+                    DurationWheelPicker(hours, minutes, seconds, onChange = { h, m, s ->
+                        hours = h
+                        minutes = m
+                        seconds = s
+                    })
+                }
+                if (outstanding.isNotEmpty()) {
+                    Spacer(Modifier.height(20.dp))
+                    Text(
+                        stringResource(R.string.home_actions_title),
+                        color = Glass.textPrimary,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Medium,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Text(
+                        stringResource(R.string.home_actions_subtitle),
+                        color = Glass.textFaint,
+                        fontSize = 12.sp,
+                        modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 10.dp)
+                    )
+                    outstanding.forEach { prerequisite ->
+                        PrerequisiteRow(prerequisite)
                     }
                 }
-            }
-
-            // Only the outstanding actions ever appear. Once everything is granted
-            // the section vanishes for good, and it only returns - showing just the
-            // offending item - if a privilege is later revoked in system settings.
-            if (outstanding.isNotEmpty()) {
-                Spacer(Modifier.height(20.dp))
-                Text(
-                    stringResource(R.string.home_actions_title),
-                    color = Glass.textPrimary,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Medium,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Text(
-                    stringResource(R.string.home_actions_subtitle),
-                    color = Glass.textFaint,
-                    fontSize = 12.sp,
-                    modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 10.dp)
-                )
-                outstanding.forEach { prerequisite ->
-                    PrerequisiteRow(prerequisite)
-                }
-            }
-
-            Spacer(Modifier.height(16.dp))
-
-            GlassCard(
-                modifier = Modifier.fillMaxWidth(),
-                selected = ready,
-                contentPadding = 20.dp,
-                onClick = { if (ready) onStart(totalSeconds) }
-            ) {
-                Text(
+                Spacer(Modifier.height(12.dp))
+                GoldAction(
                     text = when {
                         !setupComplete -> stringResource(R.string.home_finish_setup)
                         !durationValid -> stringResource(R.string.home_min_duration)
-                        else -> stringResource(R.string.home_begin, formatDuration(context, totalSeconds))
-                    },
-                    color = if (ready) Glass.textPrimary else Glass.textFaint,
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.Medium,
-                    modifier = Modifier.align(Alignment.CenterHorizontally)
-                )
-            }
-
-            // Scheduling a future session is meaningless until the app can run one,
-            // so it stays hidden alongside the duration wheel during setup.
-            if (setupComplete) {
-                Spacer(Modifier.height(12.dp))
-
-                GlassCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    corner = 18.dp,
-                    contentPadding = 14.dp,
-                    onClick = { settingsLauncher.launch(Intent(context, ScheduleActivity::class.java)) }
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.home_schedule_later), color = Glass.textSecondary, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                        Text(forwardArrow(), color = Glass.textFaint, fontSize = 16.sp)
+                        else -> stringResource(R.string.home_begin, formatDuration(context, totalSeconds.coerceAtMost(86400)))
+                    }, enabled = ready
+                ) { onStart(totalSeconds) }
+                if (setupComplete) {
+                    Spacer(Modifier.height(8.dp))
+                    SecondaryAction(stringResource(R.string.home_schedule_later) + "  " + forwardArrow()) {
+                        settingsLauncher.launch(Intent(context, ScheduleActivity::class.java))
                     }
+                    Spacer(Modifier.height(12.dp))
+                    StatsCard(stats)
                 }
             }
-
-            Spacer(Modifier.height(24.dp))
         }
     }
 }

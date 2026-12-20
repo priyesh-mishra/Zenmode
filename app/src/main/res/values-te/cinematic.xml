@@ -1,0 +1,31 @@
+<resources>
+    <string name="premium_active">ప్రీమియం సక్రియంగా ఉంది</string>
+    <string name="premium_once">ఒకసారి కొనుగోలు</string>
+    <string name="premium_environments">బోధి పరిసరాలు</string>
+    <string name="premium_fire">అగ్ని</string>
+    <string name="premium_water">నీరు</string>
+    <string name="premium_air">గాలి</string>
+    <string name="premium_wallpapers">ప్రీమియం లైవ్ వాల్‌పేపర్లు</string>
+    <string name="premium_wallpaper_access">మరిన్ని లైవ్ వాల్‌పేపర్లకు యాక్సెస్</string>
+    <string name="premium_rank">ఒక రోజు తప్పినా మీ అత్యున్నత ర్యాంక్‌ను నిలుపుకోండి.</string>
+    <string name="freeze_title">స్ట్రీక్ ఫ్రీజ్</string>
+    <string name="freeze_info">నెలకు ఐదు ఆటోమేటిక్ ఫ్రీజ్‌లు. తప్పిన ప్రతి రోజుకు ఒకటి ఉపయోగిస్తాం. అవి సరిపోకపోతే స్ట్రీక్ ప్రస్తుత ర్యాంక్ మొదటి రోజుకు తిరిగి వెళ్లవచ్చు.</string>
+    <string name="premium_details">ప్రీమియం చూడండి</string>
+    <string name="premium_restore">ఇప్పటికే కొన్నారా? Zen Mode తెరిచినప్పుడు Google Play ధృవీకరిస్తుంది.</string>
+    <string name="premium_included">ప్రీమియంలో భాగం</string>
+    <string name="premium_island_locked">రాతి ద్వీపం ప్రీమియంకు మాత్రమే. సెషన్ తర్వాత హోమ్‌లో ప్రీమియం తెరవండి.</string>
+    <string name="about_title">యాప్ గురించి</string>
+    <string name="weekly_focus">రోజువారీ ఏకాగ్రత · నిమిషాలు</string>
+    <string name="visit_bodhi">బోధిని కలవండి</string>
+    <string name="view_rank_card">నా ర్యాంక్ కార్డ్</string>
+    <string name="share_rank_card">కార్డ్ షేర్ చేయండి</string>
+    <string name="rank_share_error">షేర్ చేయలేకపోయాం. మళ్లీ ప్రయత్నించండి.</string>
+    <string name="chapter_earth">భూమి</string>
+    <string name="chapter_ultimate">అత్యున్నత</string>
+    <string name="collection_count">%2$dలో %1$d సాధించారు</string>
+    <string name="collection_locked">లాక్ చేయబడింది</string>
+    <string name="collection_earned">సాధించారు</string>
+    <string name="previous_rank">మునుపటి ర్యాంక్</string>
+    <string name="next_rank">తదుపరి ర్యాంక్</string>
+    <string name="replay_rank">మార్పును మళ్లీ చూడండి</string>
+</resources>

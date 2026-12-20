@@ -2,22 +2,24 @@ package com.urbanmonk.zenmode.ui
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
-import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.material3.Icon
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import com.urbanmonk.zenmode.session.Ranks
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,7 +30,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -40,11 +41,7 @@ import com.urbanmonk.zenmode.session.SessionHistory
 import com.urbanmonk.zenmode.settings.AppLanguage
 import com.urbanmonk.zenmode.settings.ZenPrefs
 import com.urbanmonk.zenmode.ui.components.Glass
-import com.urbanmonk.zenmode.ui.components.GlassBox
-import com.urbanmonk.zenmode.ui.components.GlassCard
 import com.urbanmonk.zenmode.ui.components.ZenScaffold
-
-private const val SUPPORT_URL = "https://ko-fi.com/mad0xx"
 
 class SettingsActivity : ComponentActivity() {
 
@@ -87,51 +84,23 @@ private fun SettingsScreen(onDone: () -> Unit, onBuyProtection: () -> Unit) {
     val sound = remember(refreshToken) { prefs.sound }
     val wallpaper = remember(refreshToken) { prefs.wallpaper }
 
+    var detail by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<DetailPage?>(null) }
+    detail?.let { page ->
+        DetailDialog(page, wallpaper, onDismiss = { detail = null },
+            onBuy = onBuyProtection, onPremium = { detail = DetailPage.PREMIUM })
+    }
+    val history = remember { SessionHistory(context) }
+    val rank = remember(refreshToken, RankProtection.active) {
+        Ranks.earned(Ranks.revealedBest(history.streakDays, history.celebratedRankDays)) ?: Ranks.ladder.first()
+    }
     ZenScaffold(
-        title = stringResource(R.string.settings_title),
-        wallpaper = wallpaper,
-        onAction = onDone,
-        overlay = {
-            // Small coffee cup pinned to the bottom-left corner of the page.
-            GlassBox(
-                corner = 22.dp,
-                onClick = {
-                    try {
-                        context.startActivity(
-                            Intent(Intent.ACTION_VIEW, Uri.parse(SUPPORT_URL))
-                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        )
-                    } catch (e: Exception) {
-                        // No browser available. Not worth interrupting the user.
-                        Log.w("SettingsActivity", "Could not open support link", e)
-                    }
-                },
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .systemBarsPadding()
-                    .padding(start = 22.dp, bottom = 18.dp)
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_coffee),
-                    contentDescription = stringResource(R.string.settings_coffee),
-                    tint = Glass.accent,
-                    modifier = Modifier.padding(11.dp).size(22.dp)
-                )
-            }
+        title = stringResource(R.string.settings_title), wallpaper = wallpaper, onAction = onDone,
+        hero = {
+            RankBadge(rank, size = 110.dp)
+            Text(stringResource(R.string.app_name), color = Glass.textPrimary, fontSize = 26.sp,
+                fontFamily = FontFamily.Serif)
         }
     ) {
-        val history = remember { SessionHistory(context) }
-        SettingsRow(
-            label = stringResource(R.string.settings_protection),
-            value = if (RankProtection.active) {
-                stringResource(R.string.settings_protection_active, history.freezesLeft())
-            } else {
-                RankProtection.price?.let { stringResource(R.string.settings_protection_offer_price, it) }
-                    ?: stringResource(R.string.settings_protection_offer)
-            },
-            onClick = { if (!RankProtection.active) onBuyProtection() }
-        )
-
         SettingsRow(
             label = stringResource(R.string.settings_sound),
             value = stringResource(sound.label),
@@ -149,28 +118,34 @@ private fun SettingsScreen(onDone: () -> Unit, onBuyProtection: () -> Unit) {
             value = AppLanguage.currentName(context),
             onClick = { childLauncher.launch(Intent(context, LanguageActivity::class.java)) }
         )
+        SettingsRow(stringResource(R.string.settings_protection),
+            stringResource(if (RankProtection.active) R.string.premium_active else R.string.premium_details),
+            crown = true) { detail = DetailPage.PREMIUM }
+        SettingsRow(stringResource(R.string.freeze_title),
+            if (RankProtection.active) stringResource(R.string.settings_protection_active, history.freezesLeft())
+            else stringResource(R.string.premium_included),
+            crown = true) { detail = DetailPage.FREEZES }
+        SettingsRow(stringResource(R.string.about_title), "") { detail = DetailPage.ABOUT }
     }
 }
 
 @Composable
-private fun SettingsRow(label: String, value: String, onClick: () -> Unit) {
-    GlassCard(
-        modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
-        corner = 20.dp,
-        contentPadding = 18.dp,
-        onClick = onClick
+private fun SettingsRow(label: String, value: String, crown: Boolean = false, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 8.dp, vertical = 15.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(label, color = Glass.textPrimary, fontSize = 16.sp)
-                Text(
-                    value,
-                    color = Glass.textFaint,
-                    fontSize = 12.sp,
-                    modifier = Modifier.padding(top = 3.dp)
-                )
-            }
-            Text(if (LocalLayoutDirection.current == LayoutDirection.Rtl) "‹" else "›", color = Glass.textSecondary, fontSize = 20.sp)
+        if (crown) {
+            Crown()
+            Spacer(Modifier.width(12.dp))
         }
+        Column(Modifier.weight(1f)) {
+            Text(label, color = Glass.textPrimary, fontSize = 16.sp)
+            if (value.isNotEmpty()) Text(value, color = Glass.textSecondary, fontSize = 13.sp,
+                modifier = Modifier.padding(top = 3.dp))
+        }
+        Text(if (LocalLayoutDirection.current == LayoutDirection.Rtl) "‹" else "›",
+            color = Glass.accent, fontSize = 22.sp)
     }
+    HorizontalDivider(color = Glass.textSecondary.copy(alpha = 0.13f))
 }

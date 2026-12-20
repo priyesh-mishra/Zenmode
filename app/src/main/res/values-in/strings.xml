@@ -35,7 +35,7 @@
     <string name="action_allow">Izinkan</string>
     <string name="action_cancel">Batal</string>
     <string name="action_later">Nanti</string>
-    <string name="protection_unavailable">Perlindungan peringkat sedang tidak tersedia. Coba lagi nanti.</string>
+    <string name="protection_unavailable">Google Play tidak dapat dibuka. Coba lagi.</string>
     <string name="dot_join">%1$s · %2$s</string>
     <string name="wallpaper_live_suffix">%1$s (bergerak)</string>
     <string name="home_tagline">Keluar akan mengunci layar. Panggilan tetap masuk.</string>

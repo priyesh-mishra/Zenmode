@@ -36,7 +36,7 @@
     <string name="action_allow">Autoriser</string>
     <string name="action_cancel">Annuler</string>
     <string name="action_later">Plus tard</string>
-    <string name="protection_unavailable">La protection de rang n\'est pas disponible pour le moment. Réessayez plus tard.</string>
+    <string name="protection_unavailable">Impossible d’ouvrir Google Play. Réessayez.</string>
     <string name="dot_join">%1$s · %2$s</string>
     <string name="wallpaper_live_suffix">%1$s (animé)</string>
     <string name="home_tagline">Partir verrouille l\'écran. Les appels passent toujours.</string>

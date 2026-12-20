@@ -1,0 +1,31 @@
+<resources>
+    <string name="premium_active">Premium aktiv</string>
+    <string name="premium_once">Einmalkauf</string>
+    <string name="premium_environments">Bodhis Welten</string>
+    <string name="premium_fire">Feuer</string>
+    <string name="premium_water">Wasser</string>
+    <string name="premium_air">Luft</string>
+    <string name="premium_wallpapers">Premium-Live-Hintergründe</string>
+    <string name="premium_wallpaper_access">Zugriff auf weitere Live-Hintergründe</string>
+    <string name="premium_rank">Behalte deinen höchsten Rang, auch wenn du einen Tag verpasst.</string>
+    <string name="freeze_title">Serienpause</string>
+    <string name="freeze_info">Jeden Monat gibt es fünf automatische Pausen. Jeder verpasste Tag kostet eine Pause. Reichen sie nicht aus, kann die Serie auf den ersten Tag deines Rangs zurückfallen.</string>
+    <string name="premium_details">Premium ansehen</string>
+    <string name="premium_restore">Schon gekauft? Google Play prüft das automatisch beim Öffnen von Zen Mode.</string>
+    <string name="premium_included">In Premium enthalten</string>
+    <string name="premium_island_locked">Stein ist eine Premium-Insel. Öffne Premium nach der Sitzung auf der Startseite.</string>
+    <string name="about_title">Über die App</string>
+    <string name="weekly_focus">Fokus pro Tag · Minuten</string>
+    <string name="visit_bodhi">Bodhi besuchen</string>
+    <string name="view_rank_card">Meine Rangkarte</string>
+    <string name="share_rank_card">Karte teilen</string>
+    <string name="rank_share_error">Teilen fehlgeschlagen. Versuche es erneut.</string>
+    <string name="chapter_earth">Erde</string>
+    <string name="chapter_ultimate">Ultimativ</string>
+    <string name="collection_count">%1$d von %2$d erreicht</string>
+    <string name="collection_locked">Gesperrt</string>
+    <string name="collection_earned">Erreicht</string>
+    <string name="previous_rank">Voriger Rang</string>
+    <string name="next_rank">Nächster Rang</string>
+    <string name="replay_rank">Aufstieg erneut ansehen</string>
+</resources>

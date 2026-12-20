@@ -1,0 +1,31 @@
+<resources>
+    <string name="premium_active">Premium ativo</string>
+    <string name="premium_once">Compra única</string>
+    <string name="premium_environments">Ambientes do Bodhi</string>
+    <string name="premium_fire">Fogo</string>
+    <string name="premium_water">Água</string>
+    <string name="premium_air">Ar</string>
+    <string name="premium_wallpapers">Papéis de parede animados Premium</string>
+    <string name="premium_wallpaper_access">Acesso a mais papéis de parede animados</string>
+    <string name="premium_rank">Mantenha seu maior nível mesmo se perder um dia.</string>
+    <string name="freeze_title">Congelar sequência</string>
+    <string name="freeze_info">São cinco congelamentos automáticos por mês. Cada dia perdido usa um. Se faltarem, sua sequência pode voltar ao primeiro dia do seu nível.</string>
+    <string name="premium_details">Ver Premium</string>
+    <string name="premium_restore">Já comprou? O Google Play verifica automaticamente ao abrir o Zen Mode.</string>
+    <string name="premium_included">Incluído no Premium</string>
+    <string name="premium_island_locked">Pedra é uma ilha Premium. Abra o Premium na tela inicial após a sessão.</string>
+    <string name="about_title">Sobre o app</string>
+    <string name="weekly_focus">Foco diário · minutos</string>
+    <string name="visit_bodhi">Visitar Bodhi</string>
+    <string name="view_rank_card">Meu cartão de nível</string>
+    <string name="share_rank_card">Compartilhar cartão</string>
+    <string name="rank_share_error">Falha ao compartilhar. Tente de novo.</string>
+    <string name="chapter_earth">Terra</string>
+    <string name="chapter_ultimate">Supremo</string>
+    <string name="collection_count">%1$d de %2$d conquistados</string>
+    <string name="collection_locked">Bloqueado</string>
+    <string name="collection_earned">Conquistado</string>
+    <string name="previous_rank">Nível anterior</string>
+    <string name="next_rank">Próximo nível</string>
+    <string name="replay_rank">Rever evolução</string>
+</resources>

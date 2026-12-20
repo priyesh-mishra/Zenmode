@@ -38,7 +38,7 @@
     <string name="action_allow">Разрешить</string>
     <string name="action_cancel">Отмена</string>
     <string name="action_later">Позже</string>
-    <string name="protection_unavailable">Защита ранга сейчас недоступна. Попробуйте позже.</string>
+    <string name="protection_unavailable">Не удалось открыть Google Play. Попробуйте ещё раз.</string>
     <string name="dot_join">%1$s · %2$s</string>
     <string name="wallpaper_live_suffix">%1$s (живые)</string>
     <string name="home_tagline">Выход блокирует экран. Звонки всё равно доходят.</string>

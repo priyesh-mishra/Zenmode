@@ -36,7 +36,7 @@
     <string name="action_allow">परवानगी द्या</string>
     <string name="action_cancel">रद्द करा</string>
     <string name="action_later">नंतर</string>
-    <string name="protection_unavailable">रँक संरक्षण सध्या उपलब्ध नाही. नंतर पुन्हा प्रयत्न करा.</string>
+    <string name="protection_unavailable">Google Play उघडता आले नाही. पुन्हा प्रयत्न करा.</string>
     <string name="dot_join">%1$s · %2$s</string>
     <string name="wallpaper_live_suffix">%1$s (लाइव्ह)</string>
     <string name="home_tagline">बाहेर गेल्यास स्क्रीन लॉक होते. कॉल तरीही येतील.</string>

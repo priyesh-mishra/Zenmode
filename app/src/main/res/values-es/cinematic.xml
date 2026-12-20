@@ -1,0 +1,31 @@
+<resources>
+    <string name="premium_active">Premium activo</string>
+    <string name="premium_once">Compra única</string>
+    <string name="premium_environments">Entornos de Bodhi</string>
+    <string name="premium_fire">Fuego</string>
+    <string name="premium_water">Agua</string>
+    <string name="premium_air">Aire</string>
+    <string name="premium_wallpapers">Fondos animados Premium</string>
+    <string name="premium_wallpaper_access">Acceso a más fondos animados</string>
+    <string name="premium_rank">Conserva tu rango más alto aunque faltes un día.</string>
+    <string name="freeze_title">Congelar racha</string>
+    <string name="freeze_info">Tienes cinco congelaciones automáticas al mes. Cada día perdido consume una. Si no alcanzan, tu racha puede retroceder al primer día de tu rango.</string>
+    <string name="premium_details">Ver Premium</string>
+    <string name="premium_restore">¿Ya lo compraste? Google Play lo comprueba al abrir Zen Mode.</string>
+    <string name="premium_included">Incluido en Premium</string>
+    <string name="premium_island_locked">Piedra es una isla Premium. Abre Premium desde Inicio después de la sesión.</string>
+    <string name="about_title">Acerca de la app</string>
+    <string name="weekly_focus">Concentración diaria · minutos</string>
+    <string name="visit_bodhi">Visitar a Bodhi</string>
+    <string name="view_rank_card">Mi tarjeta de rango</string>
+    <string name="share_rank_card">Compartir tarjeta</string>
+    <string name="rank_share_error">No se pudo compartir. Inténtalo de nuevo.</string>
+    <string name="chapter_earth">Tierra</string>
+    <string name="chapter_ultimate">Supremo</string>
+    <string name="collection_count">%1$d de %2$d obtenidos</string>
+    <string name="collection_locked">Bloqueado</string>
+    <string name="collection_earned">Obtenido</string>
+    <string name="previous_rank">Rango anterior</string>
+    <string name="next_rank">Siguiente rango</string>
+    <string name="replay_rank">Repetir evolución</string>
+</resources>

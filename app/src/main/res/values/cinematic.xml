@@ -1,0 +1,40 @@
+<resources>
+    <string name="premium_title" translatable="false">Zen Mode Premium</string>
+    <string name="premium_active">Premium active</string>
+    <string name="premium_once">One-time purchase</string>
+    <string name="premium_environments">Bodhi’s environments</string>
+    <string name="premium_fire">Fire</string>
+    <string name="premium_water">Water</string>
+    <string name="premium_air">Air</string>
+    <string name="premium_wallpapers">Premium live wallpapers</string>
+    <string name="premium_wallpaper_access">Access to more live wallpapers</string>
+    <string name="premium_rank">Keep your highest rank even when you miss a day.</string>
+    <string name="freeze_title">Streak Freeze</string>
+    <string name="freeze_info">Five automatic freezes each month. Each missed day uses one. If there aren’t enough to cover a gap, your streak can fall back to the start of your rank.</string>
+    <string name="premium_details">View Premium</string>
+    <string name="premium_restore">Already purchased? Google Play checks automatically when you open Zen Mode.</string>
+    <string name="premium_included">Included with Premium</string>
+    <string name="premium_island_locked">Stone is a Premium island. Visit Premium from Home after your session.</string>
+    <string name="about_title">About app</string>
+    <string name="weekly_focus">Daily focus · minutes</string>
+    <string name="visit_bodhi">Visit Bodhi</string>
+    <string name="view_rank_card">My rank card</string>
+    <string name="share_rank_card">Share card</string>
+    <string name="rank_share_error">Couldn’t share the card. Try again.</string>
+    <string name="chapter_earth">Earth</string>
+    <string name="rank_breeze_walker" translatable="false">Breeze Walker</string>
+    <string name="rank_storm_ascendant" translatable="false">Storm Ascendant</string>
+    <string name="rank_spirit_of_vayu" translatable="false">Spirit of Vayu</string>
+    <string name="rank_aqua_initiate" translatable="false">Aqua Initiate</string>
+    <string name="rank_guardian_of_the_abyss" translatable="false">Guardian of the Abyss</string>
+    <string name="rank_soul_of_varuna" translatable="false">Soul of Varuna</string>
+    <string name="rank_enlighted_one" translatable="false">The Enlighted one</string>
+    <string name="chapter_ultimate">Ultimate</string>
+    <string name="collection_count">%1$d of %2$d earned</string>
+    <string name="collection_locked">Locked</string>
+    <string name="collection_earned">Earned</string>
+    <string name="previous_rank">Previous rank</string>
+    <string name="next_rank">Next rank</string>
+    <string name="replay_rank">Replay evolution</string>
+    <string name="collection_premium" translatable="false">Premium</string>
+</resources>

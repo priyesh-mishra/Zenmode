@@ -1,0 +1,31 @@
+<resources>
+    <string name="premium_active">Đã bật Premium</string>
+    <string name="premium_once">Mua một lần</string>
+    <string name="premium_environments">Thế giới của Bodhi</string>
+    <string name="premium_fire">Lửa</string>
+    <string name="premium_water">Nước</string>
+    <string name="premium_air">Khí</string>
+    <string name="premium_wallpapers">Hình nền động Premium</string>
+    <string name="premium_wallpaper_access">Truy cập thêm nhiều hình nền động</string>
+    <string name="premium_rank">Giữ thứ hạng cao nhất dù bỏ lỡ một ngày.</string>
+    <string name="freeze_title">Đóng băng chuỗi</string>
+    <string name="freeze_info">Mỗi tháng có năm lượt đóng băng tự động. Mỗi ngày bỏ lỡ dùng một lượt. Nếu không đủ, chuỗi có thể trở về ngày đầu của hạng hiện tại.</string>
+    <string name="premium_details">Xem Premium</string>
+    <string name="premium_restore">Đã mua? Google Play tự động kiểm tra khi bạn mở Zen Mode.</string>
+    <string name="premium_included">Có trong Premium</string>
+    <string name="premium_island_locked">Đảo Đá dành cho Premium. Sau phiên, hãy mở Premium từ màn hình chính.</string>
+    <string name="about_title">Giới thiệu ứng dụng</string>
+    <string name="weekly_focus">Tập trung mỗi ngày · phút</string>
+    <string name="visit_bodhi">Ghé thăm Bodhi</string>
+    <string name="view_rank_card">Thẻ cấp bậc của tôi</string>
+    <string name="share_rank_card">Chia sẻ thẻ</string>
+    <string name="rank_share_error">Không thể chia sẻ. Hãy thử lại.</string>
+    <string name="chapter_earth">Đất</string>
+    <string name="chapter_ultimate">Tối thượng</string>
+    <string name="collection_count">Đã đạt %1$d trên %2$d</string>
+    <string name="collection_locked">Đã khóa</string>
+    <string name="collection_earned">Đã đạt</string>
+    <string name="previous_rank">Hạng trước</string>
+    <string name="next_rank">Hạng sau</string>
+    <string name="replay_rank">Xem lại tiến hóa</string>
+</resources>

@@ -1,0 +1,31 @@
+<resources>
+    <string name="premium_active">Premium actif</string>
+    <string name="premium_once">Achat unique</string>
+    <string name="premium_environments">Univers de Bodhi</string>
+    <string name="premium_fire">Feu</string>
+    <string name="premium_water">Eau</string>
+    <string name="premium_air">Air</string>
+    <string name="premium_wallpapers">Fonds animés Premium</string>
+    <string name="premium_wallpaper_access">Accès à plus de fonds animés</string>
+    <string name="premium_rank">Garde ton meilleur rang même si tu manques un jour.</string>
+    <string name="freeze_title">Gel de série</string>
+    <string name="freeze_info">Cinq gels automatiques par mois. Chaque jour manqué en utilise un. Si tu en manques, ta série peut revenir au premier jour de ton rang.</string>
+    <string name="premium_details">Voir Premium</string>
+    <string name="premium_restore">Déjà acheté ? Google Play vérifie automatiquement à l’ouverture de Zen Mode.</string>
+    <string name="premium_included">Inclus dans Premium</string>
+    <string name="premium_island_locked">Pierre est une île Premium. Consulte Premium depuis l’accueil après ta séance.</string>
+    <string name="about_title">À propos</string>
+    <string name="weekly_focus">Concentration quotidienne · minutes</string>
+    <string name="visit_bodhi">Voir Bodhi</string>
+    <string name="view_rank_card">Ma carte de rang</string>
+    <string name="share_rank_card">Partager la carte</string>
+    <string name="rank_share_error">Échec du partage. Réessayez.</string>
+    <string name="chapter_earth">Terre</string>
+    <string name="chapter_ultimate">Ultime</string>
+    <string name="collection_count">%1$d sur %2$d obtenus</string>
+    <string name="collection_locked">Verrouillé</string>
+    <string name="collection_earned">Obtenu</string>
+    <string name="previous_rank">Rang précédent</string>
+    <string name="next_rank">Rang suivant</string>
+    <string name="replay_rank">Revoir l’évolution</string>
+</resources>

@@ -7,6 +7,8 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,8 +22,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -76,135 +76,31 @@ fun RankCard(
     val rank = Ranks.earned(bestStreak)
     val next = Ranks.next(bestStreak)
 
-    GlassCard(modifier = modifier.fillMaxWidth(), contentPadding = 14.dp, onClick = onClick) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            // Cross-fade when a new rank replaces the old one.
-            // Tapping Bodhi opens him meditating in 3D.
-            val badgeTap = if (onBadgeClick != null) Modifier.clip(CircleShape).clickable(onClick = onBadgeClick) else Modifier
-            Crossfade(targetState = rank, animationSpec = tween(700), label = "rank", modifier = badgeTap) { shown ->
-                if (shown != null) {
-                    RankBadge(shown, size = 76.dp)
-                } else {
-                    // Before day one: tease the first rank, greyed.
-                    RankBadge(Ranks.ladder.first(), size = 76.dp, locked = true)
-                }
-            }
-            Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    rank?.let { stringResource(it.name) } ?: stringResource(R.string.rank_begin_journey),
-                    color = Glass.textPrimary, fontSize = 17.sp, fontWeight = FontWeight.Medium
-                )
-                Text(
-                    when {
-                        currentStreak <= 0 -> stringResource(R.string.rank_start_streak_today)
-                        freezesLeft != null -> dotJoin(streakLabel(currentStreak), pluralStringResource(R.plurals.rank_freezes_left, freezesLeft, freezesLeft))
-                        else -> streakLabel(currentStreak)
-                    },
-                    color = Glass.textFaint, fontSize = 12.sp
-                )
-                if (next != null) {
-                    val from = rank?.days ?: 0
-                    val target = ((currentStreak - from).toFloat() / (next.days - from)).coerceIn(0f, 1f)
-                    // Fills from empty on open, then glides as the streak grows.
-                    val fill = remember { Animatable(0f) }
-                    LaunchedEffect(target) { fill.animateTo(target, tween(900)) }
-                    val progress = fill.value
-                    Spacer(Modifier.height(8.dp))
-                    Box(
-                        Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(3.dp))
-                            .background(Color.White.copy(alpha = 0.12f))
-                    ) {
-                        Box(
-                            Modifier.fillMaxWidth(progress).height(5.dp).clip(RoundedCornerShape(3.dp))
-                                .background(elementColor(next.element))
-                        )
-                    }
-                    Spacer(Modifier.height(4.dp))
-                    if (currentStreak >= next.days) {
-                        // Earned, but its evolution has not played yet.
-                        Text(stringResource(R.string.rank_ready_to_evolve), color = elementColor(next.element), fontSize = 11.sp)
-                    } else {
-                        Text(stringResource(R.string.rank_days_to_next, daysLabel(next.days - currentStreak), stringResource(next.name)), color = Glass.textFaint, fontSize = 11.sp)
-                    }
-                } else {
-                    Spacer(Modifier.height(4.dp))
-                    Text(stringResource(R.string.rank_all_earned), color = elementColor(Element.SPIRIT), fontSize = 11.sp)
-                }
+    Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        val tap = if (onBadgeClick == null) Modifier else Modifier.clip(CircleShape)
+            .clickable(onClickLabel = stringResource(R.string.visit_bodhi), onClick = onBadgeClick)
+        Crossfade(targetState = rank, animationSpec = tween(700), label = "rank", modifier = tap) {
+            RankBadge(it ?: Ranks.ladder.first(), size = 112.dp, locked = it == null)
+        }
+        Column(
+            Modifier.clip(RoundedCornerShape(20.dp)).background(Color(0x99081420))
+                .clickable(onClickLabel = stringResource(R.string.journey_title), onClick = onClick)
+                .padding(horizontal = 18.dp, vertical = 7.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(stringResource(rank?.name ?: R.string.rank_begin_journey) + "  " + forwardArrow(),
+                color = Glass.accent, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+            Text(when {
+                next == null -> stringResource(R.string.journey_title)
+                currentStreak <= 0 -> stringResource(R.string.rank_start_streak_today)
+                currentStreak >= next.days -> stringResource(R.string.rank_ready_to_evolve)
+                else -> stringResource(R.string.rank_days_to_next, daysLabel(next.days - currentStreak), stringResource(next.name))
+            }, color = Glass.textPrimary, fontSize = 13.sp, textAlign = TextAlign.Center)
+            if (freezesLeft != null) {
+                Text(pluralStringResource(R.plurals.rank_freezes_left, freezesLeft, freezesLeft),
+                    color = Glass.textSecondary, fontSize = 12.sp)
             }
         }
-    }
-}
-
-/** Full ladder: earned ranks lit, the rest greyed with their day count. */
-@Composable
-fun JourneyDialog(bestStreak: Int, onBuy: () -> Unit, onDismiss: () -> Unit) {
-    val current = Ranks.earned(bestStreak)
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Box(Modifier.fillMaxSize().background(Color(0xFF0D1015)).systemBarsPadding()) {
-            Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 16.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.journey_title), color = Glass.textPrimary, fontSize = 22.sp, fontWeight = FontWeight.Medium)
-                        Text(
-                            dotJoin(
-                                streakLabel(bestStreak),
-                                stringResource(if (RankProtection.active) R.string.journey_protected else R.string.journey_unprotected)
-                            ),
-                            color = Glass.textFaint, fontSize = 12.sp
-                        )
-                    }
-                    Text(
-                        stringResource(R.string.action_close), color = Glass.textSecondary, fontSize = 14.sp,
-                        modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onDismiss).padding(10.dp)
-                    )
-                }
-                Spacer(Modifier.height(12.dp))
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (!RankProtection.active) item(key = "protect") { ProtectCard(onBuy) }
-                    items(Ranks.ladder, key = { it.key }) { rank ->
-                        JourneyRow(rank, earned = rank.days <= bestStreak, isCurrent = rank == current)
-                    }
-                    item { Spacer(Modifier.height(24.dp)) }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun JourneyRow(rank: Rank, earned: Boolean, isCurrent: Boolean) {
-    val accent = elementColor(rank.element)
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(if (isCurrent) accent.copy(alpha = 0.12f) else Color.White.copy(alpha = 0.04f))
-            .padding(10.dp)
-    ) {
-        RankBadge(rank, size = 72.dp, locked = !earned, animate = isCurrent)
-        Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f)) {
-            Text(
-                stringResource(rank.name),
-                color = if (earned) Glass.textPrimary else Glass.textFaint,
-                fontSize = 16.sp, fontWeight = FontWeight.Medium
-            )
-            Text(
-                if (earned) stringResource(rank.motto) else stringResource(R.string.journey_reach, streakLabel(rank.days)),
-                color = Glass.textFaint, fontSize = 12.sp
-            )
-        }
-        Text(
-            when {
-                isCurrent -> stringResource(R.string.journey_current)
-                rank.days == 0 -> stringResource(R.string.journey_start)
-                else -> stringResource(R.string.journey_day, rank.days)
-            },
-            color = if (isCurrent) accent else Glass.textFaint,
-            fontSize = 11.sp
-        )
     }
 }
 
@@ -234,10 +130,10 @@ fun RankUpDialog(rank: Rank, onDismiss: () -> Unit) {
     val shown = if (phase == RankUpPhase.OLD && previous != null) previous else rank
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(
-            Modifier.fillMaxSize().background(Color(0xFF080A0E)).clickable(onClick = onDismiss),
+            Modifier.fillMaxSize().background(Color(0xFF080A0E)).systemBarsPadding().clickable(onClick = onDismiss),
             contentAlignment = Alignment.Center
         ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(32.dp)) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.verticalScroll(rememberScrollState()).padding(32.dp)) {
                 Text(stringResource(if (phase == RankUpPhase.NEW) R.string.rankup_new else R.string.rankup_yours), color = Glass.textFaint, fontSize = 12.sp, letterSpacing = 3.sp)
                 // Your burst video behind, badge on top covering its bright core.
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.size(360.dp)) {
@@ -284,15 +180,7 @@ fun RankUpDialog(rank: Rank, onDismiss: () -> Unit) {
                     color = elementColor(rank.element), fontSize = 12.sp
                 )
                 Spacer(Modifier.height(28.dp))
-                Text(
-                    stringResource(R.string.action_continue),
-                    color = Color(0xFF0D1015), fontSize = 15.sp, fontWeight = FontWeight.Medium,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(Glass.textPrimary)
-                        .clickable(onClick = onDismiss)
-                        .padding(horizontal = 36.dp, vertical = 12.dp)
-                )
+                GoldAction(stringResource(R.string.action_continue), onClick = onDismiss)
             }
         }
     }
@@ -325,7 +213,7 @@ fun JourneyIntroDialog(onBegin: () -> Unit, onLater: () -> Unit) {
             Modifier.fillMaxSize().background(Color(0xFF080A0E)).systemBarsPadding(),
             contentAlignment = Alignment.Center
         ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(28.dp)) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.verticalScroll(rememberScrollState()).padding(28.dp)) {
                 Text(stringResource(R.string.intro_label), color = Glass.textFaint, fontSize = 12.sp, letterSpacing = 3.sp)
                 Spacer(Modifier.height(10.dp))
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.size(300.dp)) {
@@ -353,20 +241,9 @@ fun JourneyIntroDialog(onBegin: () -> Unit, onLater: () -> Unit) {
                     color = Glass.textFaint, fontSize = 12.sp, textAlign = TextAlign.Center
                 )
                 Spacer(Modifier.height(24.dp))
-                Text(
-                    stringResource(R.string.intro_begin),
-                    color = Color(0xFF0D1015), fontSize = 15.sp, fontWeight = FontWeight.Medium,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(Glass.textPrimary)
-                        .clickable(onClick = onBegin)
-                        .padding(horizontal = 36.dp, vertical = 12.dp)
-                )
+                GoldAction(stringResource(R.string.intro_begin), onClick = onBegin)
                 Spacer(Modifier.height(6.dp))
-                Text(
-                    stringResource(R.string.action_later), color = Glass.textSecondary, fontSize = 14.sp,
-                    modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onLater).padding(12.dp)
-                )
+                SecondaryAction(stringResource(R.string.action_later), onLater)
             }
         }
     }
@@ -383,7 +260,7 @@ fun StreakNoticeDialog(notice: StreakNotice, freezesLeft: Int, onBuy: () -> Unit
     LaunchedEffect(RankProtection.active) { if (RankProtection.active && notice is StreakNotice.Reset) onDismiss() }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(Modifier.fillMaxSize().background(bg).systemBarsPadding(), contentAlignment = Alignment.Center) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(28.dp)) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.verticalScroll(rememberScrollState()).padding(28.dp)) {
                 val (label, rank, locked) = when (notice) {
                     is StreakNotice.Frozen -> Triple(stringResource(R.string.notice_frozen_label), Ranks.earned(notice.streak), false)
                     is StreakNotice.FellBack -> Triple(stringResource(R.string.notice_protected_label), Ranks.earned(notice.to), false)
@@ -412,60 +289,26 @@ fun StreakNoticeDialog(notice: StreakNotice, freezesLeft: Int, onBuy: () -> Unit
                 Text(body, color = Glass.textSecondary, fontSize = 14.sp, textAlign = TextAlign.Center, lineHeight = 20.sp)
                 Spacer(Modifier.height(24.dp))
                 if (notice is StreakNotice.Reset && rank != null) {
-                    GlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = 16.dp) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-                            Text(stringResource(R.string.protection_title), color = Glass.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.Medium)
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                stringResource(R.string.protection_restore_body, stringResource(rank.name)),
-                                color = Glass.textSecondary, fontSize = 13.sp, textAlign = TextAlign.Center, lineHeight = 18.sp
-                            )
-                            Spacer(Modifier.height(14.dp))
-                            PillButton(
-                                RankProtection.price?.let { stringResource(R.string.protection_buy_ranks_price, it) } ?: stringResource(R.string.protection_buy_ranks),
-                                onClick = onBuy
-                            )
-                        }
-                    }
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        stringResource(R.string.protection_start_again), color = Glass.textSecondary, fontSize = 14.sp,
-                        modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onDismiss).padding(12.dp)
-                    )
+                    GoldAction(stringResource(R.string.protection_start_again), onClick = onDismiss)
+                    Spacer(Modifier.height(12.dp))
+                    ProtectCard(onBuy)
                 } else {
-                    PillButton(stringResource(R.string.action_continue), onClick = onDismiss)
+                    GoldAction(stringResource(R.string.action_continue), onClick = onDismiss)
                 }
             }
         }
     }
 }
 
-/** The standing offer at the top of the journey, until rank protection is bought. */
+/** Open benefits first. Only the explicit purchase action starts checkout. */
 @Composable
 private fun ProtectCard(onBuy: () -> Unit) {
-    GlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = 16.dp) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.protect_card_title), color = Glass.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.Medium)
-            Spacer(Modifier.height(4.dp))
-            Text(
-                stringResource(R.string.protect_card_body),
-                color = Glass.textSecondary, fontSize = 13.sp, textAlign = TextAlign.Center, lineHeight = 18.sp
-            )
-            Spacer(Modifier.height(14.dp))
-            PillButton(RankProtection.price?.let { stringResource(R.string.protect_buy_price, it) } ?: stringResource(R.string.protect_buy), onClick = onBuy)
+    GlassCard(Modifier.fillMaxWidth(), onClick = onBuy) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Crown()
+            Spacer(Modifier.width(12.dp))
+            Text(stringResource(if (RankProtection.active) R.string.premium_active else R.string.premium_details),
+                color = Glass.textPrimary, fontSize = 16.sp)
         }
     }
-}
-
-@Composable
-private fun PillButton(text: String, onClick: () -> Unit) {
-    Text(
-        text,
-        color = Color(0xFF0D1015), fontSize = 15.sp, fontWeight = FontWeight.Medium,
-        modifier = Modifier
-            .clip(RoundedCornerShape(24.dp))
-            .background(Glass.textPrimary)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 32.dp, vertical = 12.dp)
-    )
 }

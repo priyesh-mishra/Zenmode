@@ -52,7 +52,7 @@
     <string name="action_allow">Allow</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_later">Later</string>
-    <string name="protection_unavailable">Rank protection isn\'t available right now. Try again later.</string>
+    <string name="protection_unavailable">Couldn’t open Google Play. Please try again.</string>
     <!-- Joins two short pieces of text: "Today · tap to change" -->
     <string name="dot_join">%1$s · %2$s</string>
     <!-- Wallpaper name followed by the live marker: "Aurora (live)" -->

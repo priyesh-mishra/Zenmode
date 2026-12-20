@@ -1,0 +1,31 @@
+<resources>
+    <string name="premium_active">প্রিমিয়াম সক্রিয়</string>
+    <string name="premium_once">এককালীন কেনাকাটা</string>
+    <string name="premium_environments">বোধির পরিবেশ</string>
+    <string name="premium_fire">আগুন</string>
+    <string name="premium_water">জল</string>
+    <string name="premium_air">বায়ু</string>
+    <string name="premium_wallpapers">প্রিমিয়াম লাইভ ওয়ালপেপার</string>
+    <string name="premium_wallpaper_access">আরও লাইভ ওয়ালপেপার ব্যবহারের সুবিধা</string>
+    <string name="premium_rank">একদিন বাদ গেলেও সর্বোচ্চ র‍্যাঙ্ক বজায় রাখুন।</string>
+    <string name="freeze_title">স্ট্রিক ফ্রিজ</string>
+    <string name="freeze_info">প্রতি মাসে পাঁচটি স্বয়ংক্রিয় ফ্রিজ। প্রতিটি বাদ পড়া দিনে একটি লাগে। যথেষ্ট না থাকলে স্ট্রিক বর্তমান র‍্যাঙ্কের প্রথম দিনে ফিরে যেতে পারে।</string>
+    <string name="premium_details">প্রিমিয়াম দেখুন</string>
+    <string name="premium_restore">আগেই কিনেছেন? Zen Mode খুললে Google Play নিজে থেকে যাচাই করে।</string>
+    <string name="premium_included">প্রিমিয়ামে অন্তর্ভুক্ত</string>
+    <string name="premium_island_locked">পাথরের দ্বীপ প্রিমিয়ামের অংশ। সেশনের পর হোম থেকে প্রিমিয়াম দেখুন।</string>
+    <string name="about_title">অ্যাপ সম্পর্কে</string>
+    <string name="weekly_focus">দৈনিক মনোযোগ · মিনিট</string>
+    <string name="visit_bodhi">বোধির কাছে যান</string>
+    <string name="view_rank_card">আমার র‍্যাঙ্ক কার্ড</string>
+    <string name="share_rank_card">কার্ড শেয়ার করুন</string>
+    <string name="rank_share_error">শেয়ার করা যায়নি। আবার চেষ্টা করুন।</string>
+    <string name="chapter_earth">পৃথিবী</string>
+    <string name="chapter_ultimate">চূড়ান্ত</string>
+    <string name="collection_count">%2$dটির মধ্যে %1$dটি অর্জিত</string>
+    <string name="collection_locked">লক করা</string>
+    <string name="collection_earned">অর্জিত</string>
+    <string name="previous_rank">আগের র‍্যাঙ্ক</string>
+    <string name="next_rank">পরের র‍্যাঙ্ক</string>
+    <string name="replay_rank">বিবর্তন আবার দেখুন</string>
+</resources>

@@ -1,0 +1,31 @@
+<resources>
+    <string name="premium_active">Premium attivo</string>
+    <string name="premium_once">Acquisto unico</string>
+    <string name="premium_environments">Ambienti di Bodhi</string>
+    <string name="premium_fire">Fuoco</string>
+    <string name="premium_water">Acqua</string>
+    <string name="premium_air">Aria</string>
+    <string name="premium_wallpapers">Sfondi animati Premium</string>
+    <string name="premium_wallpaper_access">Accesso a più sfondi animati</string>
+    <string name="premium_rank">Mantieni il grado più alto anche se salti un giorno.</string>
+    <string name="freeze_title">Congela serie</string>
+    <string name="freeze_info">Hai cinque blocchi automatici al mese. Ogni giorno saltato ne usa uno. Se non bastano, la serie può tornare al primo giorno del tuo grado.</string>
+    <string name="premium_details">Scopri Premium</string>
+    <string name="premium_restore">Hai già acquistato? Google Play verifica in automatico quando apri Zen Mode.</string>
+    <string name="premium_included">Incluso in Premium</string>
+    <string name="premium_island_locked">Pietra è un’isola Premium. Apri Premium dalla schermata iniziale dopo la sessione.</string>
+    <string name="about_title">Info sull’app</string>
+    <string name="weekly_focus">Concentrazione giornaliera · minuti</string>
+    <string name="visit_bodhi">Visita Bodhi</string>
+    <string name="view_rank_card">La mia carta del grado</string>
+    <string name="share_rank_card">Condividi carta</string>
+    <string name="rank_share_error">Condivisione non riuscita. Riprova.</string>
+    <string name="chapter_earth">Terra</string>
+    <string name="chapter_ultimate">Supremo</string>
+    <string name="collection_count">%1$d su %2$d ottenuti</string>
+    <string name="collection_locked">Bloccato</string>
+    <string name="collection_earned">Ottenuto</string>
+    <string name="previous_rank">Grado precedente</string>
+    <string name="next_rank">Grado successivo</string>
+    <string name="replay_rank">Rivedi evoluzione</string>
+</resources>

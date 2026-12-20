@@ -1,0 +1,31 @@
+<resources>
+    <string name="premium_active">Premium مفعّل</string>
+    <string name="premium_once">شراء لمرة واحدة</string>
+    <string name="premium_environments">عوالم بودي</string>
+    <string name="premium_fire">النار</string>
+    <string name="premium_water">الماء</string>
+    <string name="premium_air">الهواء</string>
+    <string name="premium_wallpapers">خلفيات Premium المتحركة</string>
+    <string name="premium_wallpaper_access">الوصول إلى المزيد من الخلفيات المتحركة</string>
+    <string name="premium_rank">احتفظ بأعلى رتبة حتى لو فاتك يوم.</string>
+    <string name="freeze_title">تجميد السلسلة</string>
+    <string name="freeze_info">خمس مرات تجميد تلقائية شهريًا. يُستخدم تجميد واحد لكل يوم فائت. إن لم تكفِ، قد تعود السلسلة إلى أول يوم في رتبتك.</string>
+    <string name="premium_details">عرض Premium</string>
+    <string name="premium_restore">اشتريت من قبل؟ يتحقق Google Play تلقائيًا عند فتح Zen Mode.</string>
+    <string name="premium_included">ضمن Premium</string>
+    <string name="premium_island_locked">جزيرة الحجر متاحة مع Premium. افتح Premium من الشاشة الرئيسية بعد الجلسة.</string>
+    <string name="about_title">حول التطبيق</string>
+    <string name="weekly_focus">التركيز اليومي · دقائق</string>
+    <string name="visit_bodhi">زيارة بودي</string>
+    <string name="view_rank_card">بطاقة رتبتي</string>
+    <string name="share_rank_card">مشاركة البطاقة</string>
+    <string name="rank_share_error">تعذرت المشاركة. حاول مجددًا.</string>
+    <string name="chapter_earth">الأرض</string>
+    <string name="chapter_ultimate">الأسمى</string>
+    <string name="collection_count">تم فتح %1$d من %2$d</string>
+    <string name="collection_locked">مقفل</string>
+    <string name="collection_earned">مكتسب</string>
+    <string name="previous_rank">الرتبة السابقة</string>
+    <string name="next_rank">الرتبة التالية</string>
+    <string name="replay_rank">إعادة عرض التطور</string>
+</resources>

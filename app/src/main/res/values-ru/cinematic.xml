@@ -1,0 +1,31 @@
+<resources>
+    <string name="premium_active">Premium активен</string>
+    <string name="premium_once">Разовая покупка</string>
+    <string name="premium_environments">Миры Бодхи</string>
+    <string name="premium_fire">Огонь</string>
+    <string name="premium_water">Вода</string>
+    <string name="premium_air">Воздух</string>
+    <string name="premium_wallpapers">Живые обои Premium</string>
+    <string name="premium_wallpaper_access">Доступ к дополнительным живым обоям</string>
+    <string name="premium_rank">Сохраняйте высший ранг, даже если пропустите день.</string>
+    <string name="freeze_title">Заморозка серии</string>
+    <string name="freeze_info">Каждый месяц доступно пять автоматических заморозок. На каждый пропущенный день уходит одна. Если их не хватит, серия может откатиться к первому дню ранга.</string>
+    <string name="premium_details">Открыть Premium</string>
+    <string name="premium_restore">Уже купили? Google Play проверяет покупку при запуске Zen Mode.</string>
+    <string name="premium_included">Входит в Premium</string>
+    <string name="premium_island_locked">Каменный остров доступен с Premium. После сеанса откройте Premium на главном экране.</string>
+    <string name="about_title">О приложении</string>
+    <string name="weekly_focus">Фокус по дням · минуты</string>
+    <string name="visit_bodhi">Навестить Бодхи</string>
+    <string name="view_rank_card">Моя карточка ранга</string>
+    <string name="share_rank_card">Поделиться карточкой</string>
+    <string name="rank_share_error">Не удалось поделиться. Попробуйте снова.</string>
+    <string name="chapter_earth">Земля</string>
+    <string name="chapter_ultimate">Высший</string>
+    <string name="collection_count">Получено %1$d из %2$d</string>
+    <string name="collection_locked">Закрыто</string>
+    <string name="collection_earned">Получено</string>
+    <string name="previous_rank">Предыдущий ранг</string>
+    <string name="next_rank">Следующий ранг</string>
+    <string name="replay_rank">Повторить эволюцию</string>
+</resources>

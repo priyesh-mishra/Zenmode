@@ -1,0 +1,31 @@
+<resources>
+    <string name="premium_active">Premium aktif</string>
+    <string name="premium_once">Sekali beli</string>
+    <string name="premium_environments">Dunia Bodhi</string>
+    <string name="premium_fire">Api</string>
+    <string name="premium_water">Air</string>
+    <string name="premium_air">Udara</string>
+    <string name="premium_wallpapers">Wallpaper animasi Premium</string>
+    <string name="premium_wallpaper_access">Akses ke lebih banyak wallpaper animasi</string>
+    <string name="premium_rank">Pertahankan peringkat tertinggi meski melewatkan satu hari.</string>
+    <string name="freeze_title">Pembekuan rentetan</string>
+    <string name="freeze_info">Lima pembekuan otomatis per bulan. Setiap hari yang terlewat memakai satu. Jika tidak cukup, rentetan bisa kembali ke hari pertama peringkatmu.</string>
+    <string name="premium_details">Lihat Premium</string>
+    <string name="premium_restore">Sudah membeli? Google Play memeriksa otomatis saat Zen Mode dibuka.</string>
+    <string name="premium_included">Termasuk dalam Premium</string>
+    <string name="premium_island_locked">Pulau Batu khusus Premium. Buka Premium dari Beranda setelah sesi.</string>
+    <string name="about_title">Tentang aplikasi</string>
+    <string name="weekly_focus">Fokus harian · menit</string>
+    <string name="visit_bodhi">Kunjungi Bodhi</string>
+    <string name="view_rank_card">Kartu peringkat saya</string>
+    <string name="share_rank_card">Bagikan kartu</string>
+    <string name="rank_share_error">Gagal membagikan. Coba lagi.</string>
+    <string name="chapter_earth">Bumi</string>
+    <string name="chapter_ultimate">Puncak</string>
+    <string name="collection_count">%1$d dari %2$d diraih</string>
+    <string name="collection_locked">Terkunci</string>
+    <string name="collection_earned">Diraih</string>
+    <string name="previous_rank">Peringkat sebelumnya</string>
+    <string name="next_rank">Peringkat berikutnya</string>
+    <string name="replay_rank">Putar ulang evolusi</string>
+</resources>

@@ -1,0 +1,31 @@
+<resources>
+    <string name="premium_active">प्रीमियम सक्रिय</string>
+    <string name="premium_once">एकदाच खरेदी</string>
+    <string name="premium_environments">बोधीचे परिसर</string>
+    <string name="premium_fire">अग्नी</string>
+    <string name="premium_water">पाणी</string>
+    <string name="premium_air">वारा</string>
+    <string name="premium_wallpapers">प्रीमियम लाइव्ह वॉलपेपर</string>
+    <string name="premium_wallpaper_access">आणखी लाइव्ह वॉलपेपर वापरण्याची सुविधा</string>
+    <string name="premium_rank">एखादा दिवस चुकला तरी सर्वोच्च रँक टिकवा.</string>
+    <string name="freeze_title">स्ट्रीक फ्रीझ</string>
+    <string name="freeze_info">दर महिन्याला पाच स्वयंचलित फ्रीझ मिळतात. प्रत्येक चुकलेल्या दिवसासाठी एक वापरला जातो. ते अपुरे पडल्यास स्ट्रीक सध्याच्या रँकच्या पहिल्या दिवसावर येऊ शकते.</string>
+    <string name="premium_details">प्रीमियम पहा</string>
+    <string name="premium_restore">आधीच खरेदी केली आहे? Zen Mode उघडल्यावर Google Play आपोआप तपासते.</string>
+    <string name="premium_included">प्रीमियममध्ये समाविष्ट</string>
+    <string name="premium_island_locked">दगडी बेट प्रीमियममध्ये आहे. सत्रानंतर होमवरून प्रीमियम पहा.</string>
+    <string name="about_title">अ‍ॅपबद्दल</string>
+    <string name="weekly_focus">दैनिक एकाग्रता · मिनिटे</string>
+    <string name="visit_bodhi">बोधीला भेटा</string>
+    <string name="view_rank_card">माझे रँक कार्ड</string>
+    <string name="share_rank_card">कार्ड शेअर करा</string>
+    <string name="rank_share_error">शेअर करता आले नाही. पुन्हा प्रयत्न करा.</string>
+    <string name="chapter_earth">पृथ्वी</string>
+    <string name="chapter_ultimate">सर्वोच्च</string>
+    <string name="collection_count">%2$d पैकी %1$d मिळवले</string>
+    <string name="collection_locked">लॉक केलेले</string>
+    <string name="collection_earned">मिळवले</string>
+    <string name="previous_rank">मागील स्तर</string>
+    <string name="next_rank">पुढील स्तर</string>
+    <string name="replay_rank">बदल पुन्हा पहा</string>
+</resources>

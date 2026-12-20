@@ -46,6 +46,7 @@
         android:gravity="center"
         android:paddingTop="9dp"
         android:paddingBottom="9dp"
-        android:textColor="#F7F9FC"
+        android:textColor="#102132"
+        android:fontFamily="sans-serif-medium"
         android:textSize="15sp" />
 </LinearLayout>

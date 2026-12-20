@@ -47,8 +47,8 @@ object Glass {
     // greys looked right on flat gradients and vanished into sunlit foliage.
     val textPrimary = Color(0xFFF7F9FC)
     val textSecondary = Color(0xFFD2D8E2)
-    val textFaint = Color(0xFFA6AEBC)
-    val accent = Color(0xFF9BD8EE)
+    val textFaint = Color(0xFFBFCBD9)
+    val accent = Color(0xFFFFDD9F)
     // A satisfied prerequisite reads as calm green, distinct from the cyan accent
     // that still asks for a tap.
     val success = Color(0xFF5DCAA5)

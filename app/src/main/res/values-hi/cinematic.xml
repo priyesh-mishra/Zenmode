@@ -1,0 +1,31 @@
+<resources>
+    <string name="premium_active">प्रीमियम सक्रिय है</string>
+    <string name="premium_once">एक बार की खरीद</string>
+    <string name="premium_environments">बोधि के परिवेश</string>
+    <string name="premium_fire">अग्नि</string>
+    <string name="premium_water">जल</string>
+    <string name="premium_air">वायु</string>
+    <string name="premium_wallpapers">प्रीमियम लाइव वॉलपेपर</string>
+    <string name="premium_wallpaper_access">और भी लाइव वॉलपेपर का ऐक्सेस</string>
+    <string name="premium_rank">एक दिन चूकने पर भी अपनी सबसे ऊँची रैंक बनाए रखें।</string>
+    <string name="freeze_title">स्ट्रीक फ़्रीज़</string>
+    <string name="freeze_info">हर महीने 5 फ़्रीज़ अपने आप मिलते हैं। हर छूटे दिन पर एक लगता है। कम पड़ने पर स्ट्रीक आपकी रैंक के पहले दिन तक लौट सकती है।</string>
+    <string name="premium_details">प्रीमियम देखें</string>
+    <string name="premium_restore">पहले ही खरीद लिया है? Zen Mode खुलने पर Google Play अपने आप जाँच करता है।</string>
+    <string name="premium_included">प्रीमियम में शामिल</string>
+    <string name="premium_island_locked">पत्थर प्रीमियम द्वीप है। सत्र के बाद होम से प्रीमियम देखें।</string>
+    <string name="about_title">ऐप के बारे में</string>
+    <string name="weekly_focus">रोज़ का फ़ोकस · मिनट</string>
+    <string name="visit_bodhi">बोधि से मिलें</string>
+    <string name="view_rank_card">मेरा रैंक कार्ड</string>
+    <string name="share_rank_card">कार्ड शेयर करें</string>
+    <string name="rank_share_error">शेयर नहीं हो पाया। फिर कोशिश करें।</string>
+    <string name="chapter_earth">पृथ्वी</string>
+    <string name="chapter_ultimate">परम</string>
+    <string name="collection_count">%2$d में से %1$d अर्जित</string>
+    <string name="collection_locked">लॉक है</string>
+    <string name="collection_earned">अर्जित</string>
+    <string name="previous_rank">पिछली रैंक</string>
+    <string name="next_rank">अगली रैंक</string>
+    <string name="replay_rank">बदलाव फिर देखें</string>
+</resources>

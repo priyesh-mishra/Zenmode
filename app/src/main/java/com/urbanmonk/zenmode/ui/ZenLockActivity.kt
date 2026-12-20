@@ -16,7 +16,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -24,7 +23,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalDensity
+import com.urbanmonk.zenmode.ui.components.Glass
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -302,63 +309,43 @@ private fun LockScreen(
         val behind = Modifier.fillMaxSize().blur((10f * bodhiIn).dp)
         Box(behind) { com.urbanmonk.zenmode.ui.wallpaper.ZenBackground(wallpaper) }
         Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-            modifier = Modifier.blur((10f * bodhiIn).dp).padding(32.dp)
+            Modifier.widthIn(max = 540.dp).fillMaxSize().safeDrawingPadding()
+                .verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             val can3d = remember { MeditateActivity.supported(context) }
-            RankBadge(
-                rank, size = 96.dp,
-                modifier = Modifier
-                    .padding(bottom = 28.dp)
-                    .clip(androidx.compose.foundation.shape.CircleShape)
-                    .then(if (can3d) Modifier.clickable { bodhiEverOpened = true; bodhiOpen = true } else Modifier)
-            )
-            Text(
-                text = ZenSessionService.formatRemaining(remainingMillis),
-                color = Color(0xFFF7F9FC),
-                fontSize = 64.sp,
-                style = androidx.compose.ui.text.TextStyle(shadow = glow)
-            )
-            Text(
-                text = stringResource(R.string.app_name),
-                color = Color(0xFFD2D8E2),
-                fontSize = 16.sp,
-                style = androidx.compose.ui.text.TextStyle(shadow = glow),
-                modifier = Modifier.padding(top = 16.dp)
-            )
-            Text(
-                text = stringResource(R.string.lock_calls),
-                color = Color(0xFFB4BCC9),
-                fontSize = 13.sp,
-                textAlign = TextAlign.Center,
-                style = androidx.compose.ui.text.TextStyle(shadow = glow),
-                modifier = Modifier.padding(top = 48.dp)
-            )
-        }
-
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .systemBarsPadding()
-                .padding(horizontal = 24.dp, vertical = 20.dp)
-        ) {
-            if (bodhiOpen) {
-                // Nothing here while Bodhi's island is up.
-            } else if (endPanelOpen) {
-                EndEarlyPanel(onComplete = onEndEarly, onCancel = { endPanelOpen = false })
-            } else {
-                // Deliberately quiet: present for whoever needs it, not an
-                // invitation.
-                Text(
-                    text = stringResource(R.string.lock_end_early),
-                    color = Color(0x99B4BCC9),
-                    fontSize = 12.sp,
-                    style = androidx.compose.ui.text.TextStyle(shadow = glow),
-                    modifier = Modifier
-                        .clickable { endPanelOpen = true }
-                        .padding(12.dp)
-                )
+            Column(
+                Modifier.fillMaxWidth().weight(1f).blur((10f * bodhiIn).dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Spacer(Modifier.height(16.dp))
+                RankBadge(rank, size = 112.dp, modifier = Modifier.clip(androidx.compose.foundation.shape.CircleShape)
+                    .then(if (can3d && !endPanelOpen) Modifier.clickable(onClickLabel = stringResource(R.string.visit_bodhi)) {
+                        bodhiEverOpened = true
+                        bodhiOpen = true
+                    } else Modifier))
+                Text(stringResource(R.string.app_name), color = Glass.accent, fontSize = 19.sp,
+                    fontFamily = FontFamily.Serif, style = androidx.compose.ui.text.TextStyle(shadow = glow))
+                Spacer(Modifier.weight(1f))
+                val remaining = ZenSessionService.formatRemaining(remainingMillis)
+                androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.Center) {
+                    val limit = with(LocalDensity.current) { (maxWidth / (remaining.length * .62f)).toSp() }
+                    Text(remaining, color = Glass.textPrimary, fontWeight = FontWeight.Light,
+                        fontSize = minOf(64f, limit.value).sp, maxLines = 1,
+                        style = androidx.compose.ui.text.TextStyle(shadow = glow, fontFeatureSettings = "tnum"))
+                }
+                Text(stringResource(R.string.lock_calls), color = Glass.textSecondary, fontSize = 14.sp,
+                    textAlign = TextAlign.Center, style = androidx.compose.ui.text.TextStyle(shadow = glow),
+                    modifier = Modifier.padding(vertical = 14.dp))
+                Spacer(Modifier.weight(1f))
+            }
+            if (!bodhiOpen) {
+                if (endPanelOpen) {
+                    EndEarlyPanel(onComplete = onEndEarly, onCancel = { endPanelOpen = false })
+                } else {
+                    SecondaryAction(stringResource(R.string.lock_end_early)) { endPanelOpen = true }
+                }
             }
         }
 
@@ -404,10 +391,7 @@ private fun EndEarlyPanel(onComplete: () -> Unit, onCancel: () -> Unit) {
 
     val secondsLeft = kotlin.math.ceil((1f - progress.value) * END_EARLY_HOLD_MS / 1000f).toInt()
 
-    com.urbanmonk.zenmode.ui.components.GlassCard(
-        modifier = Modifier.fillMaxWidth(),
-        contentPadding = 18.dp
-    ) {
+    CinemaPanel {
         Text(
             stringResource(R.string.lock_end_title),
             color = Color(0xFFF7F9FC),
@@ -415,7 +399,7 @@ private fun EndEarlyPanel(onComplete: () -> Unit, onCancel: () -> Unit) {
         )
         Text(
             stringResource(R.string.lock_end_body),
-            color = Color(0xFFA6AEBC),
+            color = Glass.textSecondary,
             fontSize = 12.sp,
             modifier = Modifier.padding(top = 4.dp, bottom = 14.dp)
         )
@@ -450,15 +434,7 @@ private fun EndEarlyPanel(onComplete: () -> Unit, onCancel: () -> Unit) {
             )
         }
 
-        Text(
-            stringResource(R.string.lock_keep_focusing),
-            color = Color(0xFF9BD8EE),
-            fontSize = 14.sp,
-            modifier = Modifier
-                .align(Alignment.CenterHorizontally)
-                .padding(top = 10.dp)
-                .clickable(onClick = onCancel)
-                .padding(10.dp)
-        )
+        Spacer(Modifier.height(10.dp))
+        GoldAction(stringResource(R.string.lock_keep_focusing), onClick = onCancel)
     }
 }
