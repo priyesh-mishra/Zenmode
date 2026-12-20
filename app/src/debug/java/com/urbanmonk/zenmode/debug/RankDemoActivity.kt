@@ -1,5 +1,6 @@
 package com.urbanmonk.zenmode.debug
 
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -26,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.urbanmonk.zenmode.session.Rank
 import com.urbanmonk.zenmode.session.Ranks
+import com.urbanmonk.zenmode.settings.AppLanguage
 import com.urbanmonk.zenmode.ui.RankBadge
 import com.urbanmonk.zenmode.ui.RankCard
 import com.urbanmonk.zenmode.ui.RankUpDialog
@@ -38,6 +40,10 @@ import kotlinx.coroutines.delay
  *   adb shell am start -n com.urbanmonk.zenmode/.debug.RankDemoActivity
  */
 class RankDemoActivity : ComponentActivity() {
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguage.wrap(newBase))
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)

@@ -1,5 +1,6 @@
 package com.urbanmonk.zenmode.ui.components
 
+import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.Arrangement
@@ -27,10 +28,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.urbanmonk.zenmode.R
 import kotlin.math.abs
 
 private val ITEM_HEIGHT = 40.dp
@@ -77,9 +80,9 @@ fun DurationWheelPicker(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.padding(top = 6.dp)
         ) {
-            listOf("hours", "min", "sec").forEach { label ->
+            listOf(R.string.wheel_hours, R.string.wheel_minutes, R.string.wheel_seconds).forEach { label ->
                 Text(
-                    text = label,
+                    text = stringResource(label),
                     color = Glass.textFaint,
                     fontSize = 11.sp,
                     textAlign = TextAlign.Center,
@@ -157,13 +160,13 @@ private fun Wheel(
 }
 
 /** Human-readable duration for buttons and summaries, e.g. "1h 30m", "45s". */
-fun formatDuration(totalSeconds: Int): String {
+fun formatDuration(context: Context, totalSeconds: Int): String {
     val h = totalSeconds / 3600
     val m = (totalSeconds % 3600) / 60
     val s = totalSeconds % 60
     return buildList {
-        if (h > 0) add("${h}h")
-        if (m > 0) add("${m}m")
-        if (s > 0) add("${s}s")
-    }.joinToString(" ").ifEmpty { "0s" }
+        if (h > 0) add(context.getString(R.string.dur_hours_short, h))
+        if (m > 0) add(context.getString(R.string.dur_minutes_short, m))
+        if (s > 0) add(context.getString(R.string.dur_seconds_short, s))
+    }.joinToString(" ").ifEmpty { context.getString(R.string.dur_seconds_short, 0) }
 }

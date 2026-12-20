@@ -1,6 +1,8 @@
 package com.urbanmonk.zenmode.ui.wallpaper
 
 import androidx.annotation.DrawableRes
+import androidx.annotation.RawRes
+import androidx.annotation.StringRes
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -43,54 +45,67 @@ import kotlin.random.Random
  */
 enum class ZenWallpaper(
     val id: String,
-    val label: String,
+    @param:StringRes val label: Int,
     val isLive: Boolean,
     internal val palette: List<Color>,
     /** Bundled photograph, if this is a photo background rather than a drawn one. */
-    @DrawableRes internal val photoRes: Int? = null
+    @DrawableRes internal val photoRes: Int? = null,
+    /** Bundled looping clip; [photoRes] is then its first frame, shown as a still. */
+    @RawRes internal val videoRes: Int? = null
 ) {
     FOREST_STREAM(
         "forest_stream",
-        "Forest stream",
+        R.string.wallpaper_forest_stream,
         true,
         listOf(Color(0xFF05100A), Color(0xFF16301C)),
-        R.drawable.wallpaper_forest_stream
+        R.drawable.wallpaper_forest_stream_poster,
+        R.raw.wallpaper_forest_stream
     ),
     MOUNTAIN_RIVER(
         "mountain_river",
-        "Mountain river",
+        R.string.wallpaper_mountain_river,
         true,
         listOf(Color(0xFF08131C), Color(0xFF1B3348)),
-        R.drawable.wallpaper_mountain_river
+        R.drawable.wallpaper_mountain_river_poster,
+        R.raw.wallpaper_mountain_river
     ),
     APPLE_ORCHARD(
         "apple_orchard",
-        "Orchard",
+        R.string.wallpaper_orchard,
         true,
         listOf(Color(0xFF0B0F08), Color(0xFF243318)),
         R.drawable.wallpaper_apple_orchard
     ),
     BLACK_HOLE(
         "black_hole",
-        "Black hole",
+        R.string.wallpaper_black_hole,
         true,
         listOf(Color(0xFF020106), Color(0xFF120A22)),
-        R.drawable.wallpaper_black_hole
+        R.drawable.wallpaper_blackhole_poster,
+        R.raw.wallpaper_blackhole
+    ),
+    SINGULARITY(
+        "singularity",
+        R.string.wallpaper_singularity,
+        true,
+        listOf(Color(0xFF020106), Color(0xFF1A0E08)),
+        R.drawable.wallpaper_singularity_poster,
+        R.raw.wallpaper_singularity
     ),
 
     /** The user's own gallery image. Falls back to a gradient until one is set. */
-    USER_PHOTO("user_photo", "Your photo", true, listOf(Color(0xFF0A0A0C), Color(0xFF1C1C22))),
+    USER_PHOTO("user_photo", R.string.wallpaper_user_photo, true, listOf(Color(0xFF0A0A0C), Color(0xFF1C1C22))),
 
-    MIDNIGHT("midnight", "Midnight", false, listOf(Color(0xFF05070D), Color(0xFF101A2E))),
-    SLATE("slate", "Slate", false, listOf(Color(0xFF0B0B0D), Color(0xFF23262B))),
-    MOSS("moss", "Moss", false, listOf(Color(0xFF060B08), Color(0xFF14261C))),
-    EMBER("ember", "Ember", false, listOf(Color(0xFF0C0604), Color(0xFF2B1710))),
+    MIDNIGHT("midnight", R.string.wallpaper_midnight, false, listOf(Color(0xFF05070D), Color(0xFF101A2E))),
+    SLATE("slate", R.string.wallpaper_slate, false, listOf(Color(0xFF0B0B0D), Color(0xFF23262B))),
+    MOSS("moss", R.string.wallpaper_moss, false, listOf(Color(0xFF060B08), Color(0xFF14261C))),
+    EMBER("ember", R.string.wallpaper_ember, false, listOf(Color(0xFF0C0604), Color(0xFF2B1710))),
 
-    BREATH("breath", "Breath", true, listOf(Color(0xFF04060A), Color(0xFF1B3A52))),
-    AURORA("aurora", "Aurora", true, listOf(Color(0xFF03060A), Color(0xFF0E2A3A))),
-    DRIFT("drift", "Drift", true, listOf(Color(0xFF060507), Color(0xFF1D1A24))),
-    TIDE("tide", "Tide", true, listOf(Color(0xFF03080C), Color(0xFF0C2C33))),
-    STARFIELD("starfield", "Starfield", true, listOf(Color(0xFF010205), Color(0xFF0A0F1E)));
+    BREATH("breath", R.string.wallpaper_breath, true, listOf(Color(0xFF04060A), Color(0xFF1B3A52))),
+    AURORA("aurora", R.string.wallpaper_aurora, true, listOf(Color(0xFF03060A), Color(0xFF0E2A3A))),
+    DRIFT("drift", R.string.wallpaper_drift, true, listOf(Color(0xFF060507), Color(0xFF1D1A24))),
+    TIDE("tide", R.string.wallpaper_tide, true, listOf(Color(0xFF03080C), Color(0xFF0C2C33))),
+    STARFIELD("starfield", R.string.wallpaper_starfield, true, listOf(Color(0xFF010205), Color(0xFF0A0F1E)));
 
     companion object {
         val DEFAULT = FOREST_STREAM
@@ -115,7 +130,11 @@ fun ZenBackground(
     /** Passed through to photo backgrounds; ignored by the drawn ones. */
     scrim: Float = 1f
 ) {
-    // Photo backgrounds bypass the drawn wallpapers entirely.
+    // Video and photo backgrounds bypass the drawn wallpapers entirely.
+    if (wallpaper.videoRes != null && wallpaper.photoRes != null) {
+        VideoBackground(wallpaper.videoRes, wallpaper.photoRes, modifier, animated, scrim)
+        return
+    }
     wallpaper.photoRes?.let { res ->
         PhotoBackground(ImageBitmap.imageResource(res), modifier, animated, scrim)
         return

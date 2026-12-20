@@ -1,7 +1,10 @@
 <resources>
-    <string name="app_name">Zen Mode</string>
+    <!-- Brand name: keep as "Zen Mode" in every language. -->
+    <string name="app_name" translatable="false">Zen Mode</string>
 
     <string name="admin_explanation">Zen Mode uses this to lock the screen when you try to leave a session. It cannot erase data, read your screen, or see anything you do.</string>
+    <string name="admin_disable_active">A Zen session is still running. Turning this off will end it early.</string>
+    <string name="admin_disable_idle">Zen Mode will no longer be able to lock the screen during sessions.</string>
 
     <string name="channel_session_name">Zen session</string>
     <string name="channel_session_desc">Shown while a Zen session is running.</string>
@@ -32,4 +35,250 @@
     <!-- %1$s = length e.g. "30m" -->
     <string name="widget_action_start">Begin %1$s</string>
     <string name="widget_action_active">Focusing — open</string>
+
+    <!-- Short duration units, joined with spaces: "1h 30m 5s". -->
+    <string name="dur_hours_short">%dh</string>
+    <string name="dur_minutes_short">%dm</string>
+    <string name="dur_seconds_short">%ds</string>
+    <!-- Session length in notifications and the schedule screen. -->
+    <string name="len_hours_minutes">%1$d h %2$d min</string>
+    <string name="len_hours">%d h</string>
+    <string name="len_minutes">%d min</string>
+
+    <!-- Common -->
+    <string name="action_done">Done</string>
+    <string name="action_close">Close</string>
+    <string name="action_continue">Continue</string>
+    <string name="action_allow">Allow</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_later">Later</string>
+    <string name="protection_unavailable">Rank protection isn\'t available right now. Try again later.</string>
+    <!-- Joins two short pieces of text: "Today · tap to change" -->
+    <string name="dot_join">%1$s · %2$s</string>
+    <!-- Wallpaper name followed by the live marker: "Aurora (live)" -->
+    <string name="wallpaper_live_suffix">%1$s (live)</string>
+
+    <!-- Home screen -->
+    <string name="home_tagline">Leaving locks the screen. Calls still reach you.</string>
+    <string name="home_settings">Settings</string>
+    <string name="home_sound">Sound</string>
+    <string name="home_background">Background</string>
+    <string name="home_actions_title">Perform the following actions</string>
+    <string name="home_actions_subtitle">Grant these so Zen Mode can hold your focus. Tap each to set it up.</string>
+    <string name="home_finish_setup">Finish setup first</string>
+    <string name="home_min_duration">Set at least 1 minute</string>
+    <!-- %1$s = length e.g. "30m" -->
+    <string name="home_begin">Begin %1$s</string>
+    <string name="home_schedule_later">Schedule for later</string>
+
+    <string name="prereq_admin_title">Allow admin mode</string>
+    <string name="prereq_admin_body">Lets Zen Mode lock the screen when you leave a session. It cannot erase data or read your screen.</string>
+    <string name="prereq_lock_title">Set a screen lock</string>
+    <string name="prereq_lock_body">A PIN, pattern or biometric is what makes locking mean anything. Without one the lock screen is a single swipe.</string>
+    <string name="prereq_overlay_title">Allow display over apps</string>
+    <string name="prereq_overlay_body">Used only to bring the Zen screen back after a restart.</string>
+    <string name="prereq_phone_title">Allow phone state</string>
+    <string name="prereq_phone_body">Detects incoming calls so a session steps aside instead of locking you out of answering.</string>
+    <string name="prereq_notif_title">Allow notifications</string>
+    <string name="prereq_notif_body">Carries the ongoing session notification, which keeps the timer and ambience running.</string>
+
+    <!-- Duration wheel column labels -->
+    <string name="wheel_hours">hours</string>
+    <string name="wheel_minutes">min</string>
+    <string name="wheel_seconds">sec</string>
+
+    <!-- Stats card -->
+    <string name="stats_today">Today</string>
+    <string name="stats_streak">Streak</string>
+    <string name="stats_all_time">All time</string>
+    <string name="stats_empty">Finish a session to start your streak.</string>
+    <plurals name="stats_completed">
+        <item quantity="one">%d session completed.</item>
+        <item quantity="other">%d sessions completed.</item>
+    </plurals>
+    <!-- %1$d completed, %2$d ended early -->
+    <string name="stats_completed_and_early">%1$d completed · %2$d ended early</string>
+    <!-- Accessibility: "Mon: 1h 20m" -->
+    <string name="stats_day_description">%1$s: %2$s</string>
+
+    <plurals name="days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <plurals name="streak">
+        <item quantity="one">%d-day streak</item>
+        <item quantity="other">%d-day streak</item>
+    </plurals>
+
+    <!-- Ranks -->
+    <string name="rank_novice_monk">Novice Monk</string>
+    <string name="rank_earth_initiate">Earth Initiate</string>
+    <string name="rank_earth_guardian">Earth Guardian</string>
+    <string name="rank_earth_ascendant">Earth Ascendant</string>
+    <string name="rank_inner_flame">Inner Flame</string>
+    <string name="rank_blazing_spirit">Blazing Spirit</string>
+    <string name="rank_soul_of_agni">Soul of Agni</string>
+    <string name="motto_novice_monk">Every journey starts with one quiet breath.</string>
+    <string name="motto_earth_initiate">The ground wakes beneath you.</string>
+    <string name="motto_earth_guardian">Unmoved by distraction.</string>
+    <string name="motto_earth_ascendant">The mountain answers to you.</string>
+    <string name="motto_inner_flame">A quiet fire that does not go out.</string>
+    <string name="motto_blazing_spirit">Your focus burns bright.</string>
+    <string name="motto_soul_of_agni">Three weeks. The fire is yours to command.</string>
+    <!-- Accessibility: "Earth Guardian, locked" -->
+    <string name="rank_locked_description">%1$s, locked</string>
+
+    <!-- Rank card and journey -->
+    <string name="rank_begin_journey">Begin your journey</string>
+    <string name="rank_start_streak_today">Finish a session today to start a streak</string>
+    <plurals name="rank_freezes_left">
+        <item quantity="one">❄ %d freeze left</item>
+        <item quantity="other">❄ %d freezes left</item>
+    </plurals>
+    <string name="rank_ready_to_evolve">Ready to evolve</string>
+    <!-- %1$s = "3 days", %2$s = rank name -->
+    <string name="rank_days_to_next">%1$s to %2$s</string>
+    <string name="rank_all_earned">Every rank earned</string>
+    <string name="journey_title">Your journey</string>
+    <string name="journey_protected">ranks protected</string>
+    <string name="journey_unprotected">miss a day and Bodhi starts over</string>
+    <!-- %1$s = "7-day streak" -->
+    <string name="journey_reach">Reach a %1$s</string>
+    <string name="journey_current">Current</string>
+    <string name="journey_start">Start</string>
+    <string name="journey_day">Day %d</string>
+
+    <string name="rankup_new">NEW RANK</string>
+    <string name="rankup_yours">YOUR RANK</string>
+    <string name="rankup_evolving">Evolving…</string>
+
+    <string name="intro_label">NEW IN ZEN MODE</string>
+    <string name="intro_title">Join the journey of enlightenment with Bodhi</string>
+    <string name="intro_body">Meet Bodhi, a young monk who grows with your focus. Finish a session each day and Bodhi evolves through the elements, from Novice Monk to Soul of Agni and beyond.</string>
+    <string name="intro_warning">Miss a day and Bodhi starts over, unless your ranks are protected.</string>
+    <string name="intro_begin">Begin the journey</string>
+
+    <string name="notice_frozen_label">STREAK FROZEN</string>
+    <string name="notice_protected_label">RANK PROTECTED</string>
+    <string name="notice_ended_label">STREAK ENDED</string>
+    <string name="notice_frozen_title">Your streak is safe</string>
+    <plurals name="notice_frozen_body">
+        <item quantity="one">You missed a day, so a streak freeze kept your %2$s going. %3$d left this month.</item>
+        <item quantity="other">You missed %1$d days, so %1$d streak freezes kept your %2$s going. %3$d left this month.</item>
+    </plurals>
+    <!-- %1$s = rank name -->
+    <string name="notice_fellback_title">Bodhi kept %1$s</string>
+    <string name="notice_fellback_body">You missed more days than your freezes could cover, so your streak went back from day %1$d to day %2$d. Rank protection kept the rank.</string>
+    <string name="notice_reset_title">Bodhi fell back to %1$s</string>
+    <!-- %1$s = "7-day streak" -->
+    <string name="notice_reset_body">You missed a day, so your %1$s ended. Finish a session today to start evolving again.</string>
+    <string name="protection_title">Rank protection</string>
+    <!-- %1$s = rank name -->
+    <string name="protection_restore_body">Get %1$s back now. Bodhi never loses a rank again, and 5 streak freezes a month cover the days you miss.</string>
+    <string name="protection_buy_ranks">Protect my ranks</string>
+    <!-- %1$s = price -->
+    <string name="protection_buy_ranks_price">Protect my ranks · %1$s</string>
+    <string name="protection_start_again">Start again</string>
+    <string name="protect_card_title">Protect Bodhi\'s ranks</string>
+    <string name="protect_card_body">Never lose a rank when you miss a day, plus 5 automatic streak freezes every month. One-time purchase.</string>
+    <string name="protect_buy">Buy</string>
+    <string name="protect_buy_price">Buy · %1$s</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_coffee">Buy me a coffee</string>
+    <string name="settings_protection">Rank protection</string>
+    <!-- %1$d = freezes left -->
+    <string name="settings_protection_active">Active · %1$d of 5 streak freezes left this month</string>
+    <string name="settings_protection_offer">Never lose a rank, plus 5 streak freezes a month. Tap to buy</string>
+    <string name="settings_protection_offer_price">Never lose a rank, plus 5 streak freezes a month. Tap to buy · %1$s</string>
+    <string name="settings_sound">Sound</string>
+    <string name="settings_wallpaper">Background wallpaper</string>
+    <string name="settings_language">Language</string>
+    <string name="language_title">Language</string>
+    <string name="language_subtitle">Choose the language Zen Mode speaks.</string>
+    <string name="language_system">Phone language</string>
+
+    <!-- Sound -->
+    <string name="sound_title">Sound</string>
+    <string name="sound_subtitle">Plays while a session runs. Tap to hear it.</string>
+    <string name="sound_none">Silence</string>
+    <string name="sound_none_desc">No sound at all</string>
+    <string name="sound_rain">Rain</string>
+    <string name="sound_rain_desc">Steady rainfall</string>
+    <string name="sound_stream">Running water</string>
+    <string name="sound_stream_desc">A shallow stream over stones</string>
+    <string name="sound_wind">Calm wind</string>
+    <string name="sound_wind_desc">Slow air through open space</string>
+    <string name="sound_forest">Forest</string>
+    <string name="sound_forest_desc">Wind, leaves and distant birdsong</string>
+    <string name="sound_ocean">Ocean</string>
+    <string name="sound_ocean_desc">Long waves breaking and washing back</string>
+    <string name="sound_brown">Brown noise</string>
+    <string name="sound_brown_desc">Neutral, even and unobtrusive</string>
+    <string name="sound_midnight">Midnight</string>
+    <string name="sound_midnight_desc">Calm, late-night stillness</string>
+    <string name="sound_om">Om mantra</string>
+    <string name="sound_om_desc">A slow, resonant chant</string>
+
+    <!-- Background -->
+    <string name="wallpaper_title">Background</string>
+    <string name="wallpaper_subtitle">Shown behind the countdown. Live ones move.</string>
+    <string name="wallpaper_badge_choose">choose</string>
+    <string name="wallpaper_badge_change">change</string>
+    <string name="wallpaper_badge_live">live</string>
+    <string name="wallpaper_forest_stream">Forest stream</string>
+    <string name="wallpaper_mountain_river">Mountain river</string>
+    <string name="wallpaper_orchard">Orchard</string>
+    <string name="wallpaper_black_hole">Black hole</string>
+    <string name="wallpaper_singularity">Singularity</string>
+    <string name="wallpaper_user_photo">Your photo</string>
+    <string name="wallpaper_midnight">Midnight</string>
+    <string name="wallpaper_slate">Slate</string>
+    <string name="wallpaper_moss">Moss</string>
+    <string name="wallpaper_ember">Ember</string>
+    <string name="wallpaper_breath">Breath</string>
+    <string name="wallpaper_aurora">Aurora</string>
+    <string name="wallpaper_drift">Drift</string>
+    <string name="wallpaper_tide">Tide</string>
+    <string name="wallpaper_starfield">Starfield</string>
+
+    <!-- Schedule -->
+    <string name="schedule_title">Schedule focus</string>
+    <string name="schedule_subtitle">You\'ll be notified to start at the set time.</string>
+    <string name="schedule_starts_at">Starts at</string>
+    <string name="schedule_tap_to_change">tap to change</string>
+    <string name="schedule_length">Length</string>
+    <string name="schedule_repeat">Repeat</string>
+    <string name="schedule_reminder_notice">A reminder arrives 30 min before, so you can cancel or keep it.</string>
+    <string name="schedule_exact_title">Allow exact alarms</string>
+    <string name="schedule_exact_body">Without this, reminders and start times may drift by several minutes.</string>
+    <string name="schedule_exact_action">Tap to allow</string>
+    <string name="schedule_action">Schedule session</string>
+    <string name="schedule_upcoming">Upcoming</string>
+    <!-- %1$s = day, %2$s = time, %3$s = length: "Today, 3:00 PM · 25 min" -->
+    <string name="schedule_row_title">%1$s, %2$s · %3$s</string>
+    <!-- %1$s = repeat, %2$s = time: "Daily · reminder at 2:30 PM" -->
+    <string name="schedule_row_reminder">%1$s · reminder at %2$s</string>
+    <string name="schedule_today">Today</string>
+    <string name="schedule_tomorrow">Tomorrow</string>
+    <string name="repeat_once">Once</string>
+    <string name="repeat_daily">Daily</string>
+    <string name="repeat_weekdays">Weekdays</string>
+
+    <!-- Lock screen -->
+    <string name="lock_calls">Calls will still reach you.</string>
+    <string name="lock_end_early">End early</string>
+    <string name="lock_end_title">End this session early?</string>
+    <string name="lock_end_body">It will be recorded as ended early and won\'t count towards your streak.</string>
+    <!-- %1$d = seconds left -->
+    <string name="lock_keep_holding">Keep holding… %1$ds</string>
+    <string name="lock_press_hold">Press and hold for 20 seconds</string>
+    <string name="lock_keep_focusing">Keep focusing</string>
+
+    <!-- Bodhi's 3D island -->
+    <string name="island_hint_earth">Tap the ground, rocks or Bodhi · drag to look around</string>
+    <string name="island_hint_novice">Tap Bodhi or the tree · drag to look around</string>
+    <string name="island_name_novice">Blossom</string>
+    <string name="island_name_earth">Stone</string>
 </resources>

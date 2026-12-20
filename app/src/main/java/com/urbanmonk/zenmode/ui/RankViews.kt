@@ -1,20 +1,15 @@
 package com.urbanmonk.zenmode.ui
 
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.getValue
 import android.annotation.SuppressLint
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -22,21 +17,28 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -45,10 +47,10 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.urbanmonk.zenmode.R
 import com.urbanmonk.zenmode.billing.RankProtection
-import com.urbanmonk.zenmode.session.StreakNotice
 import com.urbanmonk.zenmode.session.Element
 import com.urbanmonk.zenmode.session.Rank
 import com.urbanmonk.zenmode.session.Ranks
+import com.urbanmonk.zenmode.session.StreakNotice
 import com.urbanmonk.zenmode.ui.components.Glass
 import com.urbanmonk.zenmode.ui.components.GlassCard
 import kotlinx.coroutines.delay
@@ -60,10 +62,6 @@ fun elementColor(element: Element): Color = when (element) {
     Element.AIR -> Color(0xFFD8ECFA)
     Element.SPIRIT -> Color(0xFFFFD86B)
 }
-
-private fun daysLabel(n: Int) = if (n == 1) "1 day" else "$n days"
-
-private fun streakLabel(n: Int) = "$n-day streak"
 
 /** Home card: current rank, live streak, and how far the next rank is. */
 @Composable
@@ -94,13 +92,13 @@ fun RankCard(
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    rank?.name ?: "Begin your journey",
+                    rank?.let { stringResource(it.name) } ?: stringResource(R.string.rank_begin_journey),
                     color = Glass.textPrimary, fontSize = 17.sp, fontWeight = FontWeight.Medium
                 )
                 Text(
                     when {
-                        currentStreak <= 0 -> "Finish a session today to start a streak"
-                        freezesLeft != null -> "${streakLabel(currentStreak)} · ❄ ${if (freezesLeft == 1) "1 freeze" else "$freezesLeft freezes"} left"
+                        currentStreak <= 0 -> stringResource(R.string.rank_start_streak_today)
+                        freezesLeft != null -> dotJoin(streakLabel(currentStreak), pluralStringResource(R.plurals.rank_freezes_left, freezesLeft, freezesLeft))
                         else -> streakLabel(currentStreak)
                     },
                     color = Glass.textFaint, fontSize = 12.sp
@@ -125,13 +123,13 @@ fun RankCard(
                     Spacer(Modifier.height(4.dp))
                     if (currentStreak >= next.days) {
                         // Earned, but its evolution has not played yet.
-                        Text("Ready to evolve", color = elementColor(next.element), fontSize = 11.sp)
+                        Text(stringResource(R.string.rank_ready_to_evolve), color = elementColor(next.element), fontSize = 11.sp)
                     } else {
-                        Text("${daysLabel(next.days - currentStreak)} to ${next.name}", color = Glass.textFaint, fontSize = 11.sp)
+                        Text(stringResource(R.string.rank_days_to_next, daysLabel(next.days - currentStreak), stringResource(next.name)), color = Glass.textFaint, fontSize = 11.sp)
                     }
                 } else {
                     Spacer(Modifier.height(4.dp))
-                    Text("Every rank earned", color = elementColor(Element.SPIRIT), fontSize = 11.sp)
+                    Text(stringResource(R.string.rank_all_earned), color = elementColor(Element.SPIRIT), fontSize = 11.sp)
                 }
             }
         }
@@ -147,15 +145,17 @@ fun JourneyDialog(bestStreak: Int, onBuy: () -> Unit, onDismiss: () -> Unit) {
             Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Your journey", color = Glass.textPrimary, fontSize = 22.sp, fontWeight = FontWeight.Medium)
+                        Text(stringResource(R.string.journey_title), color = Glass.textPrimary, fontSize = 22.sp, fontWeight = FontWeight.Medium)
                         Text(
-                            if (RankProtection.active) "${streakLabel(bestStreak)} · ranks protected"
-                            else "${streakLabel(bestStreak)} · miss a day and Bodhi starts over",
+                            dotJoin(
+                                streakLabel(bestStreak),
+                                stringResource(if (RankProtection.active) R.string.journey_protected else R.string.journey_unprotected)
+                            ),
                             color = Glass.textFaint, fontSize = 12.sp
                         )
                     }
                     Text(
-                        "Close", color = Glass.textSecondary, fontSize = 14.sp,
+                        stringResource(R.string.action_close), color = Glass.textSecondary, fontSize = 14.sp,
                         modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onDismiss).padding(10.dp)
                     )
                 }
@@ -187,20 +187,20 @@ private fun JourneyRow(rank: Rank, earned: Boolean, isCurrent: Boolean) {
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                rank.name,
+                stringResource(rank.name),
                 color = if (earned) Glass.textPrimary else Glass.textFaint,
                 fontSize = 16.sp, fontWeight = FontWeight.Medium
             )
             Text(
-                if (earned) rank.motto else "Reach a ${streakLabel(rank.days)}",
+                if (earned) stringResource(rank.motto) else stringResource(R.string.journey_reach, streakLabel(rank.days)),
                 color = Glass.textFaint, fontSize = 12.sp
             )
         }
         Text(
             when {
-                isCurrent -> "Current"
-                rank.days == 0 -> "Start"
-                else -> "Day ${rank.days}"
+                isCurrent -> stringResource(R.string.journey_current)
+                rank.days == 0 -> stringResource(R.string.journey_start)
+                else -> stringResource(R.string.journey_day, rank.days)
             },
             color = if (isCurrent) accent else Glass.textFaint,
             fontSize = 11.sp
@@ -238,7 +238,7 @@ fun RankUpDialog(rank: Rank, onDismiss: () -> Unit) {
             contentAlignment = Alignment.Center
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(32.dp)) {
-                Text(if (phase == RankUpPhase.NEW) "NEW RANK" else "YOUR RANK", color = Glass.textFaint, fontSize = 12.sp, letterSpacing = 3.sp)
+                Text(stringResource(if (phase == RankUpPhase.NEW) R.string.rankup_new else R.string.rankup_yours), color = Glass.textFaint, fontSize = 12.sp, letterSpacing = 3.sp)
                 // Your burst video behind, badge on top covering its bright core.
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.size(360.dp)) {
                     Crossfade(targetState = phase, animationSpec = tween(450), label = "rankUp") { p ->
@@ -267,15 +267,15 @@ fun RankUpDialog(rank: Rank, onDismiss: () -> Unit) {
                 Spacer(Modifier.height(18.dp))
                 Text(
                     when (phase) {
-                        RankUpPhase.OLD -> shown.name
-                        RankUpPhase.EVOLVING -> "Evolving…"
-                        RankUpPhase.NEW -> rank.name
+                        RankUpPhase.OLD -> stringResource(shown.name)
+                        RankUpPhase.EVOLVING -> stringResource(R.string.rankup_evolving)
+                        RankUpPhase.NEW -> stringResource(rank.name)
                     },
                     color = Glass.textPrimary, fontSize = 26.sp, fontWeight = FontWeight.Medium
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    if (phase == RankUpPhase.NEW) rank.motto else " ",
+                    if (phase == RankUpPhase.NEW) stringResource(rank.motto) else " ",
                     color = Glass.textSecondary, fontSize = 14.sp, textAlign = TextAlign.Center
                 )
                 Spacer(Modifier.height(6.dp))
@@ -285,7 +285,7 @@ fun RankUpDialog(rank: Rank, onDismiss: () -> Unit) {
                 )
                 Spacer(Modifier.height(28.dp))
                 Text(
-                    "Continue",
+                    stringResource(R.string.action_continue),
                     color = Color(0xFF0D1015), fontSize = 15.sp, fontWeight = FontWeight.Medium,
                     modifier = Modifier
                         .clip(RoundedCornerShape(24.dp))
@@ -326,21 +326,20 @@ fun JourneyIntroDialog(onBegin: () -> Unit, onLater: () -> Unit) {
             contentAlignment = Alignment.Center
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(28.dp)) {
-                Text("NEW IN ZEN MODE", color = Glass.textFaint, fontSize = 12.sp, letterSpacing = 3.sp)
+                Text(stringResource(R.string.intro_label), color = Glass.textFaint, fontSize = 12.sp, letterSpacing = 3.sp)
                 Spacer(Modifier.height(10.dp))
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.size(300.dp)) {
                     BurstVideo(R.raw.rank_burst, background = Color(0xFF080A0E), modifier = Modifier.fillMaxSize())
                     RankBadge(ladder.first(), size = 220.dp, modifier = Modifier.scale(pop.value))
                 }
                 Text(
-                    "Join the journey of enlightenment with Bodhi",
+                    stringResource(R.string.intro_title),
                     color = Glass.textPrimary, fontSize = 24.sp, fontWeight = FontWeight.Medium,
                     textAlign = TextAlign.Center, lineHeight = 30.sp
                 )
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    "Meet Bodhi, a young monk who grows with your focus. Finish a session each day " +
-                        "and Bodhi evolves through the elements, from Novice Monk to Soul of Agni and beyond.",
+                    stringResource(R.string.intro_body),
                     color = Glass.textSecondary, fontSize = 14.sp, textAlign = TextAlign.Center, lineHeight = 20.sp
                 )
                 Spacer(Modifier.height(16.dp))
@@ -350,12 +349,12 @@ fun JourneyIntroDialog(onBegin: () -> Unit, onLater: () -> Unit) {
                 }
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "Miss a day and Bodhi starts over, unless your ranks are protected.",
+                    stringResource(R.string.intro_warning),
                     color = Glass.textFaint, fontSize = 12.sp, textAlign = TextAlign.Center
                 )
                 Spacer(Modifier.height(24.dp))
                 Text(
-                    "Begin the journey",
+                    stringResource(R.string.intro_begin),
                     color = Color(0xFF0D1015), fontSize = 15.sp, fontWeight = FontWeight.Medium,
                     modifier = Modifier
                         .clip(RoundedCornerShape(24.dp))
@@ -365,7 +364,7 @@ fun JourneyIntroDialog(onBegin: () -> Unit, onLater: () -> Unit) {
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "Later", color = Glass.textSecondary, fontSize = 14.sp,
+                    stringResource(R.string.action_later), color = Glass.textSecondary, fontSize = 14.sp,
                     modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onLater).padding(12.dp)
                 )
             }
@@ -386,9 +385,9 @@ fun StreakNoticeDialog(notice: StreakNotice, freezesLeft: Int, onBuy: () -> Unit
         Box(Modifier.fillMaxSize().background(bg).systemBarsPadding(), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(28.dp)) {
                 val (label, rank, locked) = when (notice) {
-                    is StreakNotice.Frozen -> Triple("STREAK FROZEN", Ranks.earned(notice.streak), false)
-                    is StreakNotice.FellBack -> Triple("RANK PROTECTED", Ranks.earned(notice.to), false)
-                    is StreakNotice.Reset -> Triple("STREAK ENDED", Ranks.earned(notice.from), true)
+                    is StreakNotice.Frozen -> Triple(stringResource(R.string.notice_frozen_label), Ranks.earned(notice.streak), false)
+                    is StreakNotice.FellBack -> Triple(stringResource(R.string.notice_protected_label), Ranks.earned(notice.to), false)
+                    is StreakNotice.Reset -> Triple(stringResource(R.string.notice_ended_label), Ranks.earned(notice.from), true)
                 }
                 Text(label, color = Glass.textFaint, fontSize = 12.sp, letterSpacing = 3.sp)
                 Spacer(Modifier.height(18.dp))
@@ -396,19 +395,16 @@ fun StreakNoticeDialog(notice: StreakNotice, freezesLeft: Int, onBuy: () -> Unit
                 Spacer(Modifier.height(22.dp))
                 val (title, body) = when (notice) {
                     is StreakNotice.Frozen -> Pair(
-                        "Your streak is safe",
-                        "You missed ${daysLabel(notice.days)}, so ${if (notice.days == 1) "a streak freeze" else "${notice.days} streak freezes"} " +
-                            "kept your ${streakLabel(notice.streak)} going. $freezesLeft left this month."
+                        stringResource(R.string.notice_frozen_title),
+                        pluralStringResource(R.plurals.notice_frozen_body, notice.days, notice.days, streakLabel(notice.streak), freezesLeft)
                     )
                     is StreakNotice.FellBack -> Pair(
-                        "Bodhi kept ${rank?.name ?: "the rank"}",
-                        "You missed more days than your freezes could cover, so your streak went back from " +
-                            "day ${notice.from} to day ${notice.to}. Rank protection kept the rank."
+                        stringResource(R.string.notice_fellback_title, stringResource((rank ?: Ranks.ladder.first()).name)),
+                        stringResource(R.string.notice_fellback_body, notice.from, notice.to)
                     )
                     is StreakNotice.Reset -> Pair(
-                        "Bodhi fell back to ${Ranks.ladder.first().name}",
-                        "You missed a day, so your ${streakLabel(notice.from)} ended. " +
-                            "Finish a session today to start evolving again."
+                        stringResource(R.string.notice_reset_title, stringResource(Ranks.ladder.first().name)),
+                        stringResource(R.string.notice_reset_body, streakLabel(notice.from))
                     )
                 }
                 Text(title, color = Glass.textPrimary, fontSize = 24.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
@@ -418,27 +414,26 @@ fun StreakNoticeDialog(notice: StreakNotice, freezesLeft: Int, onBuy: () -> Unit
                 if (notice is StreakNotice.Reset && rank != null) {
                     GlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = 16.dp) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-                            Text("Rank protection", color = Glass.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                            Text(stringResource(R.string.protection_title), color = Glass.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.Medium)
                             Spacer(Modifier.height(4.dp))
                             Text(
-                                "Get ${rank.name} back now. Bodhi never loses a rank again, and 5 streak freezes " +
-                                    "a month cover the days you miss.",
+                                stringResource(R.string.protection_restore_body, stringResource(rank.name)),
                                 color = Glass.textSecondary, fontSize = 13.sp, textAlign = TextAlign.Center, lineHeight = 18.sp
                             )
                             Spacer(Modifier.height(14.dp))
                             PillButton(
-                                RankProtection.price?.let { "Protect my ranks · $it" } ?: "Protect my ranks",
+                                RankProtection.price?.let { stringResource(R.string.protection_buy_ranks_price, it) } ?: stringResource(R.string.protection_buy_ranks),
                                 onClick = onBuy
                             )
                         }
                     }
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        "Start again", color = Glass.textSecondary, fontSize = 14.sp,
+                        stringResource(R.string.protection_start_again), color = Glass.textSecondary, fontSize = 14.sp,
                         modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onDismiss).padding(12.dp)
                     )
                 } else {
-                    PillButton("Continue", onClick = onDismiss)
+                    PillButton(stringResource(R.string.action_continue), onClick = onDismiss)
                 }
             }
         }
@@ -450,15 +445,14 @@ fun StreakNoticeDialog(notice: StreakNotice, freezesLeft: Int, onBuy: () -> Unit
 private fun ProtectCard(onBuy: () -> Unit) {
     GlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = 16.dp) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-            Text("Protect Bodhi's ranks", color = Glass.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+            Text(stringResource(R.string.protect_card_title), color = Glass.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.Medium)
             Spacer(Modifier.height(4.dp))
             Text(
-                "Never lose a rank when you miss a day, plus 5 automatic streak freezes every month. " +
-                    "One-time purchase.",
+                stringResource(R.string.protect_card_body),
                 color = Glass.textSecondary, fontSize = 13.sp, textAlign = TextAlign.Center, lineHeight = 18.sp
             )
             Spacer(Modifier.height(14.dp))
-            PillButton(RankProtection.price?.let { "Buy · $it" } ?: "Buy", onClick = onBuy)
+            PillButton(RankProtection.price?.let { stringResource(R.string.protect_buy_price, it) } ?: stringResource(R.string.protect_buy), onClick = onBuy)
         }
     }
 }

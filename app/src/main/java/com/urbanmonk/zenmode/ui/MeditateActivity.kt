@@ -2,16 +2,16 @@ package com.urbanmonk.zenmode.ui
 
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.runtime.rememberCoroutineScope
-import kotlinx.coroutines.launch
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -19,35 +19,40 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-import androidx.compose.runtime.snapshotFlow
-import android.os.Build
-import android.view.WindowManager
 import androidx.compose.ui.unit.sp
+import com.urbanmonk.zenmode.R
+import com.urbanmonk.zenmode.session.Element
 import com.urbanmonk.zenmode.session.Rank
 import com.urbanmonk.zenmode.session.Ranks
+import com.urbanmonk.zenmode.settings.AppLanguage
+import com.urbanmonk.zenmode.settings.ZenPrefs
 import com.urbanmonk.zenmode.ui.components.Glass
 import com.urbanmonk.zenmode.ui.components.GlassBox
 import dev.romainguy.kotlin.math.Float3
@@ -60,22 +65,29 @@ import io.github.sceneview.rememberEngine
 import io.github.sceneview.rememberModelLoader
 import io.github.sceneview.rememberNodes
 import io.github.sceneview.rememberOnGestureListener
-import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
  * Bodhi meditating on his floating island, in 3D, floating over a lightly
  * dimmed and blurred home screen. Drag to circle around him, pinch to come
  * closer. Tap the tree and it shakes loose a few blossoms. Bodhi kneels in
  * prayer; tap him and he shrugs, touches his heart or nods, then prays again.
- * Every rank uses the novice island for now.
+ * There are two islands, the blossom island and the Earth stone sanctuary;
+ * a switch at the top swaps between them, and the last choice is remembered.
+ * Until one is chosen, Earth ranks start on the sanctuary.
  *
  * Models live in assets/bodhi3d, made in Meshy and prepared with
  * tools/bodhi3d (shrink_glb.py, split_tree.py, make_meshy_scene.py).
  */
 class MeditateActivity : ComponentActivity() {
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguage.wrap(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -115,6 +127,17 @@ private const val ZOOM_MAX = 9f
 private const val ISLAND_SCALE = 0.5f
 /** Middle of the flat stone circle at the front of the island. */
 private val SEAT = Float3(0.029f, 0.111f, 0.2245f)
+/** Meshy Earth platform: measured medallion surface y=0.222 in model units. */
+private const val EARTH_GROUND = 0.111f
+private val EARTH_SEAT = Float3(0f, EARTH_GROUND + 0.002f, 0.080f)
+private const val EARTH_PLATFORM_RADIUS = 0.29f
+/** Bounding radii in unscaled model units, measured from the detached stones. */
+private val ROCK_RADII = floatArrayOf(
+    0.2319f, 0.2280f, 0.2235f, 0.1520f, 0.1076f, 0.1126f, 0.0530f,
+    0.0440f, 0.0456f, 0.0411f, 0.0335f, 0.0460f, 0.0306f, 0.0293f
+)
+private const val GROUND_REACTION_S = 5f
+private const val GROUND_SECTORS = 8
 /** Bodhi kneeling in prayer: how tall he stands on the stone, in group units. */
 private const val KNEELING_HEIGHT = 0.29f
 /** bodhi_praying.glb's kneeling height in its own units (Mixamo works in centimetres / 100). */
@@ -152,6 +175,58 @@ private class Petal(val node: ModelNode) {
     var restYaw = 0f
 }
 
+/** One disconnected boulder. Idle movement is about its own centred pivot. */
+private class FloatingRock(val node: Node, val radius: Float, val index: Int) {
+    val rest = node.position
+    val phase = index * 2.39996f
+    val angle = kotlin.math.atan2(rest.z, rest.x)
+    var displacement = 0f
+    var velocity = 0f
+
+    fun nudge() {
+        velocity = (velocity.coerceAtLeast(0f) + if (radius > 0.1f) 1.15f else 0.65f).coerceAtMost(1.8f)
+    }
+
+    fun update(t: Float, dt: Float) {
+        // Damped spring: repeated taps stack small impulses; no teleporting and
+        // no permanent drift. Substeps keep it stable after slower frames.
+        val count = (dt / 0.016f).toInt().coerceAtLeast(1) + 1
+        val h = dt / count
+        repeat(count) {
+            velocity += (-24f * displacement - 5.5f * velocity) * h
+            displacement += velocity * h
+            val limit = if (radius > 0.1f) 0.28f else 0.15f
+            if (displacement > limit) { displacement = limit; velocity = velocity.coerceAtMost(0f) }
+            if (displacement < -0.035f) { displacement = -0.035f; velocity = velocity.coerceAtLeast(0f) }
+        }
+        val idle = if (radius > 0.1f) 0.028f else 0.018f
+        node.position = Float3(
+            rest.x + idle * 0.45f * cos(t * 0.74f + phase) + cos(angle) * displacement,
+            rest.y + idle * sin(t * (0.95f + index * 0.025f) + phase) + 0.45f * displacement,
+            rest.z + idle * 0.45f * sin(t * 0.63f + phase) + sin(angle) * displacement
+        )
+        node.rotation = Float3(
+            4.5f * sin(t * 0.72f + phase) + 42f * displacement,
+            8f * cos(t * 0.37f + phase) + 85f * displacement,
+            4f * cos(t * 0.65f + phase) - 36f * displacement
+        )
+    }
+}
+
+private class GroundRock(val node: Node, val index: Int)
+
+/** A wave travels from the actual touch to each section of the medallion. */
+private fun groundAngle(index: Int) = 2f * PI.toFloat() * index / GROUND_SECTORS + 0.15f
+private fun groundRadius(index: Int) = 0.49f + 0.025f * sin(index * 2.3f)
+private fun groundWaveAge(age: Float, index: Int, tap: Float3): Float {
+    val angle = groundAngle(index)
+    val radius = groundRadius(index)
+    return age - kotlin.math.hypot(cos(angle) * radius - tap.x, sin(angle) * radius - tap.z) * 0.65f
+}
+
+private fun groundWaveLift(age: Float): Float =
+    smooth(age / 0.8f) * (1f - smooth((age - 2.45f) / 1.65f))
+
 /** Everything the frame loop moves, filled once and read every frame. */
 private class Held(
     var group: Node? = null,
@@ -159,13 +234,22 @@ private class Held(
     var treePivot: Node? = null,
     var gone: Boolean = false,
     var now: Float = 0f,
+    var startNanos: Long = 0L,
+    var lastNanos: Long = 0L,
     var shakeAt: Float = -100f,
     var shakeDir: Float = 1f,
     /** The reaction animation playing (1 and up in bodhi_praying.glb), or -1 while he prays. */
     var reacting: Int = -1,
     var reactEnd: Float = 0f,
     var lastReaction: Int = -1,
-    val petals: MutableList<Petal> = mutableListOf()
+    val petals: MutableList<Petal> = mutableListOf(),
+    val rocks: MutableList<FloatingRock> = mutableListOf(),
+    val groundRocks: MutableList<GroundRock> = mutableListOf(),
+    var floorMorphInstance: Int = 0,
+    val floorMorphWeights: FloatArray = FloatArray(GROUND_SECTORS),
+    var groundWasActive: Boolean = false,
+    var groundAt: Float = -100f,
+    var groundTap: Float3 = Float3(0f)
 )
 
 /**
@@ -220,6 +304,53 @@ fun BodhiIsland(
     engine: com.google.android.filament.Engine = rememberEngine(),
     modelLoader: io.github.sceneview.loaders.ModelLoader = rememberModelLoader(engine)
 ) {
+    val context = LocalContext.current
+    val prefs = remember { ZenPrefs(context) }
+    var earth by remember { mutableStateOf(prefs.earthIsland ?: (rank.element == Element.EARTH)) }
+    var switched by remember { mutableStateOf(false) }
+    val sounds = remember { IslandSounds.get(context) }
+    // A new island is a new scene. The engine and model loader live out here,
+    // so they outlast the models of the island being replaced.
+    key(earth) {
+        IslandView(
+            rank = rank,
+            isEarth = earth,
+            switched = switched,
+            onSwitch = { toEarth ->
+                if (toEarth != earth) {
+                    switched = true
+                    earth = toEarth
+                    prefs.earthIsland = toEarth
+                }
+            },
+            onClose = onClose,
+            sounds = sounds,
+            blurWindowBehind = blurWindowBehind,
+            onProgress = onProgress,
+            engine = engine,
+            modelLoader = modelLoader
+        )
+    }
+}
+
+/**
+ * One island's scene. [switched] means it replaced another island while open:
+ * the island rises in again, but the dimming and blur behind stay put.
+ */
+@Composable
+private fun IslandView(
+    rank: Rank,
+    isEarth: Boolean,
+    switched: Boolean,
+    onSwitch: (Boolean) -> Unit,
+    onClose: () -> Unit,
+    sounds: IslandSounds,
+    blurWindowBehind: Boolean,
+    onProgress: (Float) -> Unit,
+    engine: com.google.android.filament.Engine,
+    modelLoader: io.github.sceneview.loaders.ModelLoader
+) {
+    val seat = if (isEarth) EARTH_SEAT else SEAT
     // Start in front of Bodhi, who faces a little to the right.
     val home = Float3(1.7f, 1.55f, 5.3f)
     val target = Float3(0.1f, 0.1f, 0f)
@@ -254,20 +385,39 @@ fun BodhiIsland(
         // No sky: the home screen shows through behind the island. Everything
         // that rises in and floats sits under one group.
         val group = Node(engine).also { held.group = it }
-        val island = model("island_novice", ISLAND_SCALE)
+        val island = model(if (isEarth) "island_earth" else "island_novice", ISLAND_SCALE)
         group.addChildNode(island)
-        held.treePivot = island.nodes.firstOrNull { it.name == "tree_pivot" }
+        if (isEarth) {
+            // Each Meshy loose part is exported in its own local coordinates.
+            ROCK_RADII.forEachIndexed { i, radius ->
+                val name = "rock_${(i + 1).toString().padStart(2, '0')}"
+                island.nodes.firstOrNull { it.name == name }?.let { held.rocks += FloatingRock(it, radius, i) }
+            }
+            repeat(GROUND_SECTORS) { i ->
+                val name = "ground_rock_${(i + 1).toString().padStart(2, '0')}"
+                island.nodes.firstOrNull { it.name == name }?.let { held.groundRocks += GroundRock(it, i) }
+            }
+            // Prepared ground mesh has eight local glTF position morph targets.
+            // Keep the rock reaction as a fallback for an older island asset.
+            island.nodes.firstOrNull { it.name == "island_ground" }?.let { floor ->
+                val manager = engine.renderableManager
+                val instance = manager.getInstance(floor.entity)
+                if (instance != 0 && manager.getMorphTargetCount(instance) == GROUND_SECTORS) {
+                    held.floorMorphInstance = instance
+                }
+            }
+        } else held.treePivot = island.nodes.firstOrNull { it.name == "tree_pivot" }
 
         // Kneeling in prayer, looping (Mixamo's "Kneeling In Prayer", trimmed to the
         // held prayer by tools/bodhi3d/fix_prayer_arms.py), plus his tap reactions
         // (tools/bodhi3d/add_reactions.py). Its breathing is in the animation.
         held.bodhi = model("bodhi_praying", KNEELING_HEIGHT / PRAYING_MODEL_HEIGHT).apply {
-            position = SEAT
+            position = seat
             rotation = Float3(0f, BODHI_YAW, 0f)
             if (animationCount > 0) playAnimation(0, speed = 1f, loop = true)
         }.also { group.addChildNode(it) }
 
-        repeat(PETALS) {
+        repeat(if (isEarth) 0 else PETALS) {
             val node = model("petal", HIDDEN)
             group.addChildNode(node)
             held.petals += Petal(node)
@@ -278,6 +428,7 @@ fun BodhiIsland(
     val random = remember { java.util.Random() }
 
     fun shakeTree() {
+        sounds.play(IslandSounds.Cue.TREE)
         val t = held.now
         held.shakeAt = t
         held.shakeDir = if (random.nextBoolean()) 1f else -1f
@@ -317,6 +468,7 @@ fun BodhiIsland(
         if (held.reacting >= 0 || bodhi.animationCount < 2) return
         val choices = (1 until bodhi.animationCount).filter { it != held.lastReaction }
         val i = choices.random()
+        sounds.play(IslandSounds.Cue.BODHI)
         bodhi.stopAnimation(0)
         bodhi.playAnimation(i, speed = 1f, loop = false)
         held.reacting = i
@@ -324,7 +476,8 @@ fun BodhiIsland(
         held.reactEnd = held.now + bodhi.animator.getAnimationDuration(i)
     }
 
-    // A tap on Bodhi makes him react; a tap on or near the tree shakes it.
+    // A tap on Bodhi makes him react. Earth rocks use their moving world-space
+    // pivots; the empty part of the stone medallion starts a ground reaction.
     val onTap: (android.view.MotionEvent) -> Unit = tap@{ e ->
         val group = held.group ?: return@tap
         if (held.gone) return@tap
@@ -332,12 +485,54 @@ fun BodhiIsland(
             val w = group.getWorldPosition(p)
             return cameraNode.worldToScreenPoint(io.github.sceneview.collision.Vector3(w.x, w.y, w.z))
         }
-        val feet = screen(SEAT)
-        val head = screen(Float3(SEAT.x, SEAT.y + KNEELING_HEIGHT, SEAT.z))
+        val feet = screen(seat)
+        val head = screen(Float3(seat.x, seat.y + KNEELING_HEIGHT, seat.z))
         val tall = kotlin.math.hypot(head.x - feet.x, head.y - feet.y).coerceAtLeast(40f)
         val mid = (feet.x + head.x) / 2f to (feet.y + head.y) / 2f
         if (kotlin.math.hypot(mid.first - e.x, mid.second - e.y) < 0.6f * tall) {
             react()
+            return@tap
+        }
+        if (isEarth) {
+            fun rockScreen(rock: FloatingRock, local: Float3): io.github.sceneview.collision.Vector3 {
+                val w = rock.node.getWorldPosition(local)
+                return cameraNode.worldToScreenPoint(io.github.sceneview.collision.Vector3(w.x, w.y, w.z))
+            }
+            // Use the projected position and size of each rock now, not its
+            // initial 2D image location. Orbit, zoom and animation remain valid.
+            val hit = held.rocks.mapNotNull { rock ->
+                val c = rockScreen(rock, Float3(0f))
+                val r = rock.radius
+                val reach = listOf(Float3(r, 0f, 0f), Float3(0f, r, 0f), Float3(0f, 0f, r))
+                    .maxOf { p -> rockScreen(rock, p).let { kotlin.math.hypot(it.x - c.x, it.y - c.y) } }
+                    .coerceAtLeast(12f)
+                val d = kotlin.math.hypot(c.x - e.x, c.y - e.y)
+                if (d <= reach * 1.12f) rock to (d / reach) else null
+            }.minByOrNull { it.second }?.first
+            if (hit != null) {
+                hit.nudge()
+                sounds.play(IslandSounds.Cue.ROCK)
+                return@tap
+            }
+
+            // Intersect the touch ray with the real top of the medallion. Unlike
+            // a projected ellipse, this remains accurate under perspective,
+            // rotating, zooming and the island's vertical idle motion.
+            val ray = cameraNode.motionEventToRay(e)
+            val plane = group.getWorldPosition(Float3(0f, EARTH_GROUND, 0f))
+            if (ray.direction.y < -0.0001f) {
+                val distance = (plane.y - ray.origin.y) / ray.direction.y
+                if (distance >= 0f) {
+                    val world = ray.getPoint(distance)
+                    val local = group.getLocalPosition(Float3(world.x, world.y, world.z))
+                    if (kotlin.math.hypot(local.x, local.z) <= EARTH_PLATFORM_RADIUS &&
+                        held.now - held.groundAt >= GROUND_REACTION_S) {
+                        held.groundTap = Float3(local.x / ISLAND_SCALE, 0f, local.z / ISLAND_SCALE)
+                        held.groundAt = held.now
+                        sounds.play(IslandSounds.Cue.FLOOR)
+                    }
+                }
+            }
             return@tap
         }
         val c = screen(CANOPY)
@@ -355,6 +550,8 @@ fun BodhiIsland(
     val appear = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     var closing by remember { mutableStateOf(false) }
+    // Everything around the island: dimming, blur, buttons and labels.
+    val chrome: () -> Float = { if (switched && !closing) 1f else appear.value }
     LaunchedEffect(Unit) { appear.animateTo(1f, tween(750, easing = FastOutSlowInEasing)) }
     val close: () -> Unit = {
         if (!closing) {
@@ -369,14 +566,14 @@ fun BodhiIsland(
     // Soft blur of the home screen behind, where the phone supports it (Android 12+).
     val activity = LocalContext.current as? android.app.Activity
     LaunchedEffect(activity) {
-        snapshotFlow { appear.value }.collect(onProgress)
+        snapshotFlow { chrome() }.collect(onProgress)
     }
     LaunchedEffect(activity) {
         if (!blurWindowBehind) return@LaunchedEffect
         val window = activity?.window ?: return@LaunchedEffect
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return@LaunchedEffect
         window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
-        snapshotFlow { appear.value }.collect { a ->
+        snapshotFlow { chrome() }.collect { a ->
             window.attributes = window.attributes.apply { blurBehindRadius = (BLUR_RADIUS * a).toInt() }
         }
     }
@@ -385,7 +582,7 @@ fun BodhiIsland(
     val hintAlpha by animateFloatAsState(if (showHint) 1f else 0f, tween(800), label = "hint")
 
     // The rest of the app darkens behind the island.
-    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.27f * appear.value))) {
+    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.8f * chrome()))) {
         Scene(
             modifier = Modifier.fillMaxSize(),
             isOpaque = false,
@@ -397,7 +594,11 @@ fun BodhiIsland(
             onGestureListener = rememberOnGestureListener(onSingleTapConfirmed = { e, _ -> onTap(e) }),
             onFrame = { frameNanos ->
                 if (held.gone) return@Scene
-                val t = frameNanos / 1_000_000_000f
+                if (held.startNanos == 0L) held.startNanos = frameNanos
+                val t = (frameNanos - held.startNanos) / 1_000_000_000f
+                val dt = if (held.lastNanos == 0L) 0f else
+                    ((frameNanos - held.lastNanos) / 1_000_000_000f).coerceIn(0f, 0.08f)
+                held.lastNanos = frameNanos
                 held.now = t
                 held.bodhi?.let { bodhi ->
                     if (held.reacting >= 0 && t >= held.reactEnd) {
@@ -427,6 +628,48 @@ fun BodhiIsland(
                         Float3(2.2f * k, 0f, 3.5f * k * held.shakeDir)
                     } else Float3(0f)
                 }
+
+                // Earth mastery: independent, gently suspended boulders. A tap
+                // gives one rock a spring impulse and the others keep hovering.
+                held.rocks.forEach { it.update(t, dt) }
+
+                // The real stone floor bends first; a ripple of separate
+                // textured boulders then breaks through it. Both use the same
+                // travelling wave and return exactly to their initial state.
+                // The central seat remains static, so Bodhi stays grounded.
+                val groundAge = t - held.groundAt
+                val groundActive = groundAge in 0f..GROUND_REACTION_S
+                if (groundActive || held.groundWasActive) {
+                    for (i in 0 until GROUND_SECTORS) {
+                        held.floorMorphWeights[i] = if (groundActive)
+                            groundWaveLift(groundWaveAge(groundAge, i, held.groundTap)) else 0f
+                    }
+                    if (held.floorMorphInstance != 0) {
+                        engine.renderableManager.setMorphWeights(held.floorMorphInstance, held.floorMorphWeights, 0)
+                    }
+                    held.groundRocks.forEach { rock ->
+                        val n = rock.node
+                        val angle = groundAngle(rock.index)
+                        val r = groundRadius(rock.index)
+                        val x = cos(angle) * r
+                        val z = sin(angle) * r
+                        val age = groundWaveAge(groundAge, rock.index, held.groundTap) - 0.12f
+                        val lift = if (groundActive) groundWaveLift(age) else 0f
+                        if (lift <= 0.001f) {
+                            n.scale = Float3(HIDDEN)
+                            n.position = Float3(0f, -0.8f, 0f)
+                        } else {
+                            val size = 0.35f + 0.09f * sin(rock.index * 1.8f).let { (it + 1f) / 2f }
+                            n.scale = Float3(size)
+                            n.position = Float3(x, EARTH_GROUND / ISLAND_SCALE - 0.13f +
+                                lift * (0.38f + 0.055f * sin(rock.index * 1.5f)) +
+                                0.012f * lift * sin(age * 4f + angle), z)
+                            n.rotation = Float3(20f * lift * cos(angle), angle * 57.29578f +
+                                5f * lift * sin(age * 2f), -20f * lift * sin(angle))
+                        }
+                    }
+                }
+                held.groundWasActive = groundActive
 
                 // Petals: tumble down, rest on the grass, then fade away.
                 held.petals.forEach { p ->
@@ -472,26 +715,53 @@ fun BodhiIsland(
             onClick = close,
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .alpha(appear.value)
+                .alpha(chrome())
                 .systemBarsPadding()
                 .padding(horizontal = 20.dp, vertical = 12.dp)
         ) {
             Text(
-                "Close", color = Glass.textPrimary, fontSize = 15.sp,
+                stringResource(R.string.action_close), color = Glass.textPrimary, fontSize = 15.sp,
                 modifier = Modifier.padding(horizontal = 18.dp, vertical = 9.dp)
             )
+        }
+
+        // Which island: the same two everywhere, including during a session.
+        GlassBox(
+            corner = 20.dp,
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .alpha(chrome())
+                .systemBarsPadding()
+                .padding(horizontal = 20.dp, vertical = 12.dp)
+        ) {
+            Row(Modifier.padding(4.dp)) {
+                listOf(false to R.string.island_name_novice, true to R.string.island_name_earth).forEach { (earth, label) ->
+                    val on = earth == isEarth
+                    Text(
+                        stringResource(label),
+                        color = if (on) Color.Black else Glass.textPrimary,
+                        fontSize = 14.sp,
+                        fontWeight = if (on) FontWeight.Medium else FontWeight.Normal,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(if (on) Color.White.copy(alpha = 0.9f) else Color.Transparent)
+                            .clickable(enabled = !on) { onSwitch(earth) }
+                            .padding(horizontal = 14.dp, vertical = 6.dp)
+                    )
+                }
+            }
         }
 
         Column(
             Modifier
                 .align(Alignment.BottomCenter)
-                .alpha(appear.value)
+                .alpha(chrome())
                 .systemBarsPadding()
                 .padding(bottom = 28.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                "Tap Bodhi or the tree · drag to look around",
+                stringResource(if (isEarth) R.string.island_hint_earth else R.string.island_hint_novice),
                 color = Glass.textPrimary, fontSize = 13.sp,
                 modifier = Modifier
                     .alpha(hintAlpha)
@@ -500,8 +770,8 @@ fun BodhiIsland(
                     .padding(horizontal = 14.dp, vertical = 8.dp)
             )
             Spacer(Modifier.height(18.dp))
-            Text(rank.name, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Medium)
-            Text(rank.motto, color = Color.White.copy(alpha = 0.75f), fontSize = 13.sp)
+            Text(stringResource(rank.name), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Medium)
+            Text(stringResource(rank.motto), color = Color.White.copy(alpha = 0.75f), fontSize = 13.sp)
         }
     }
 }

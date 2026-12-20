@@ -13,41 +13,43 @@ import androidx.activity.compose.setContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.urbanmonk.zenmode.R
 import com.urbanmonk.zenmode.service.ZenSessionService
 import com.urbanmonk.zenmode.session.SessionStore
 import com.urbanmonk.zenmode.session.ZenState
+import com.urbanmonk.zenmode.settings.AppLanguage
 
 /**
  * The Zen screen, and the place enforcement is actually triggered.
@@ -63,6 +65,10 @@ import com.urbanmonk.zenmode.session.ZenState
  *    touching it as an exit attempt and lock the screen.
  */
 class ZenLockActivity : ComponentActivity() {
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguage.wrap(newBase))
+    }
 
     private lateinit var store: SessionStore
     private lateinit var enforcer: com.urbanmonk.zenmode.enforce.LockEnforcer
@@ -98,6 +104,8 @@ class ZenLockActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         store = SessionStore(this)
+        // Bodhi's island sounds load in the background, ready before he is tapped.
+        IslandSounds.warm(this)
         enforcer = com.urbanmonk.zenmode.enforce.LockEnforcer(this)
 
         if (!store.isActive) {
@@ -313,14 +321,14 @@ private fun LockScreen(
                 style = androidx.compose.ui.text.TextStyle(shadow = glow)
             )
             Text(
-                text = "Zen Mode",
+                text = stringResource(R.string.app_name),
                 color = Color(0xFFD2D8E2),
                 fontSize = 16.sp,
                 style = androidx.compose.ui.text.TextStyle(shadow = glow),
                 modifier = Modifier.padding(top = 16.dp)
             )
             Text(
-                text = "Calls will still reach you.",
+                text = stringResource(R.string.lock_calls),
                 color = Color(0xFFB4BCC9),
                 fontSize = 13.sp,
                 textAlign = TextAlign.Center,
@@ -343,7 +351,7 @@ private fun LockScreen(
                 // Deliberately quiet: present for whoever needs it, not an
                 // invitation.
                 Text(
-                    text = "End early",
+                    text = stringResource(R.string.lock_end_early),
                     color = Color(0x99B4BCC9),
                     fontSize = 12.sp,
                     style = androidx.compose.ui.text.TextStyle(shadow = glow),
@@ -401,12 +409,12 @@ private fun EndEarlyPanel(onComplete: () -> Unit, onCancel: () -> Unit) {
         contentPadding = 18.dp
     ) {
         Text(
-            "End this session early?",
+            stringResource(R.string.lock_end_title),
             color = Color(0xFFF7F9FC),
             fontSize = 16.sp
         )
         Text(
-            "It will be recorded as ended early and won't count towards your streak.",
+            stringResource(R.string.lock_end_body),
             color = Color(0xFFA6AEBC),
             fontSize = 12.sp,
             modifier = Modifier.padding(top = 4.dp, bottom = 14.dp)
@@ -434,7 +442,7 @@ private fun EndEarlyPanel(onComplete: () -> Unit, onCancel: () -> Unit) {
                     .background(Color(0x66E8907A))
             )
             Text(
-                text = if (holding) "Keep holding… ${secondsLeft}s" else "Press and hold for 20 seconds",
+                text = if (holding) stringResource(R.string.lock_keep_holding, secondsLeft) else stringResource(R.string.lock_press_hold),
                 color = Color(0xFFF7F9FC),
                 fontSize = 14.sp,
                 textAlign = TextAlign.Center,
@@ -443,7 +451,7 @@ private fun EndEarlyPanel(onComplete: () -> Unit, onCancel: () -> Unit) {
         }
 
         Text(
-            "Keep focusing",
+            stringResource(R.string.lock_keep_focusing),
             color = Color(0xFF9BD8EE),
             fontSize = 14.sp,
             modifier = Modifier

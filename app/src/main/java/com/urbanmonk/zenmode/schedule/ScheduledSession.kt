@@ -1,12 +1,14 @@
 package com.urbanmonk.zenmode.schedule
 
+import androidx.annotation.StringRes
+import com.urbanmonk.zenmode.R
 import java.util.Calendar
 
 /** How often a scheduled focus session recurs. */
-enum class Repeat(val id: String, val label: String) {
-    ONCE("once", "Once"),
-    DAILY("daily", "Daily"),
-    WEEKDAYS("weekdays", "Weekdays");
+enum class Repeat(val id: String, @param:StringRes val label: Int) {
+    ONCE("once", R.string.repeat_once),
+    DAILY("daily", R.string.repeat_daily),
+    WEEKDAYS("weekdays", R.string.repeat_weekdays);
 
     companion object {
         fun fromId(id: String?): Repeat = entries.firstOrNull { it.id == id } ?: ONCE

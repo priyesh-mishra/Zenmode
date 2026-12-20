@@ -1,5 +1,6 @@
 package com.urbanmonk.zenmode.ui
 
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -17,17 +18,24 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.urbanmonk.zenmode.R
 import com.urbanmonk.zenmode.audio.AmbientPlayer
 import com.urbanmonk.zenmode.audio.AmbientSound
+import com.urbanmonk.zenmode.settings.AppLanguage
 import com.urbanmonk.zenmode.settings.ZenPrefs
 import com.urbanmonk.zenmode.ui.components.Glass
 import com.urbanmonk.zenmode.ui.components.GlassCard
 import com.urbanmonk.zenmode.ui.components.ZenScaffold
 
 class SoundActivity : ComponentActivity() {
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguage.wrap(newBase))
+    }
 
     /** Auditioning a texture is the only way to choose one meaningfully. */
     private val preview by lazy { AmbientPlayer(this) }
@@ -69,8 +77,8 @@ private fun SoundScreen(
     var sound by remember { mutableStateOf(prefs.sound) }
 
     ZenScaffold(
-        title = "Sound",
-        subtitle = "Plays while a session runs. Tap to hear it.",
+        title = stringResource(R.string.sound_title),
+        subtitle = stringResource(R.string.sound_subtitle),
         wallpaper = remember { prefs.wallpaper },
         onAction = onDone
     ) {
@@ -89,13 +97,13 @@ private fun SoundScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            option.label,
+                            stringResource(option.label),
                             color = Glass.textPrimary,
                             fontSize = 15.sp,
                             fontWeight = if (option == sound) FontWeight.Medium else FontWeight.Normal
                         )
                         Text(
-                            option.description,
+                            stringResource(option.description),
                             color = Glass.textFaint,
                             fontSize = 12.sp,
                             modifier = Modifier.padding(top = 2.dp)

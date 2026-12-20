@@ -1,6 +1,7 @@
 package com.urbanmonk.zenmode.ui
 
 import android.app.TimePickerDialog
+import android.content.Context
 import android.os.Bundle
 import android.provider.Settings
 import android.text.format.DateFormat
@@ -34,14 +35,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.urbanmonk.zenmode.R
 import com.urbanmonk.zenmode.schedule.Repeat
 import com.urbanmonk.zenmode.schedule.ScheduleReceiver
 import com.urbanmonk.zenmode.schedule.ScheduleStore
 import com.urbanmonk.zenmode.schedule.ScheduledSession
 import com.urbanmonk.zenmode.schedule.Scheduler
+import com.urbanmonk.zenmode.settings.AppLanguage
 import com.urbanmonk.zenmode.settings.ZenPrefs
 import com.urbanmonk.zenmode.ui.components.DurationWheelPicker
 import com.urbanmonk.zenmode.ui.components.Glass
@@ -52,6 +56,10 @@ import java.util.Date
 
 /** Plan a focus session for later, with a reminder 30 minutes before it starts. */
 class ScheduleActivity : ComponentActivity() {
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguage.wrap(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -115,7 +123,7 @@ private fun ScheduleScreen(onDone: () -> Unit) {
                 ).show()
             }
         ) {
-            Text("Starts at", color = Glass.textFaint, fontSize = 11.sp)
+            Text(stringResource(R.string.schedule_starts_at), color = Glass.textFaint, fontSize = 11.sp)
             Text(
                 formatClock(context, previewStart),
                 color = Glass.textPrimary,
@@ -124,7 +132,7 @@ private fun ScheduleScreen(onDone: () -> Unit) {
                 modifier = Modifier.padding(top = 2.dp)
             )
             Text(
-                relativeDay(previewStart) + " · tap to change",
+                dotJoin(relativeDay(context, previewStart), stringResource(R.string.schedule_tap_to_change)),
                 color = Glass.textFaint,
                 fontSize = 11.sp,
                 modifier = Modifier.padding(top = 2.dp)
@@ -138,7 +146,7 @@ private fun ScheduleScreen(onDone: () -> Unit) {
             onClick = { lengthExpanded = !lengthExpanded }
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Length", color = Glass.textFaint, fontSize = 11.sp, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.schedule_length), color = Glass.textFaint, fontSize = 11.sp, modifier = Modifier.weight(1f))
                 Text(
                     ScheduleReceiver.formatLength(context, totalSeconds.coerceAtLeast(60)),
                     color = Glass.textPrimary,
@@ -159,7 +167,7 @@ private fun ScheduleScreen(onDone: () -> Unit) {
 
         // Repeat.
         Text(
-            "Repeat",
+            stringResource(R.string.schedule_repeat),
             color = Glass.textFaint,
             fontSize = 11.sp,
             modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
@@ -178,7 +186,7 @@ private fun ScheduleScreen(onDone: () -> Unit) {
                     onClick = { repeat = option }
                 ) {
                     Text(
-                        option.label,
+                        stringResource(option.label),
                         color = if (selected) Glass.accent else Glass.textSecondary,
                         fontSize = 13.sp,
                         modifier = Modifier.align(Alignment.CenterHorizontally)
@@ -197,7 +205,7 @@ private fun ScheduleScreen(onDone: () -> Unit) {
                 Icon(Icons.Filled.Notifications, contentDescription = null, tint = Glass.success, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(10.dp))
                 Text(
-                    "A reminder arrives 30 min before, so you can cancel or keep it.",
+                    stringResource(R.string.schedule_reminder_notice),
                     color = Glass.textFaint,
                     fontSize = 11.sp
                 )
@@ -214,14 +222,14 @@ private fun ScheduleScreen(onDone: () -> Unit) {
                     exactAlarmLauncher.launch(android.content.Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM))
                 }
             ) {
-                Text("Allow exact alarms", color = Glass.textPrimary, fontSize = 14.sp)
+                Text(stringResource(R.string.schedule_exact_title), color = Glass.textPrimary, fontSize = 14.sp)
                 Text(
-                    "Without this, reminders and start times may drift by several minutes.",
+                    stringResource(R.string.schedule_exact_body),
                     color = Glass.textFaint,
                     fontSize = 11.sp,
                     modifier = Modifier.padding(top = 2.dp)
                 )
-                Text("Tap to allow", color = Glass.accent, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+                Text(stringResource(R.string.schedule_exact_action), color = Glass.accent, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
             }
         }
 
@@ -241,7 +249,7 @@ private fun ScheduleScreen(onDone: () -> Unit) {
             }
         ) {
             Text(
-                if (valid) "Schedule session" else "Set at least 1 minute",
+                stringResource(if (valid) R.string.schedule_action else R.string.home_min_duration),
                 color = if (valid) Glass.textPrimary else Glass.textFaint,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Medium,
@@ -252,7 +260,7 @@ private fun ScheduleScreen(onDone: () -> Unit) {
         // Upcoming list.
         if (upcoming.isNotEmpty()) {
             Text(
-                "Upcoming",
+                stringResource(R.string.schedule_upcoming),
                 color = Glass.textPrimary,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Medium,
@@ -290,13 +298,17 @@ private fun UpcomingRow(
             Spacer(Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    "${relativeDay(start)}, ${formatClock(context, start)} · " +
-                        ScheduleReceiver.formatLength(context, session.durationSeconds),
+                    stringResource(
+                        R.string.schedule_row_title,
+                        relativeDay(context, start),
+                        formatClock(context, start),
+                        ScheduleReceiver.formatLength(context, session.durationSeconds)
+                    ),
                     color = Glass.textPrimary,
                     fontSize = 14.sp
                 )
                 Text(
-                    "${session.repeat.label} · reminder at ${formatClock(context, reminder)}",
+                    stringResource(R.string.schedule_row_reminder, stringResource(session.repeat.label), formatClock(context, reminder)),
                     color = Glass.textFaint,
                     fontSize = 11.sp,
                     modifier = Modifier.padding(top = 2.dp)
@@ -304,7 +316,7 @@ private fun UpcomingRow(
             }
             Spacer(Modifier.width(12.dp))
             GlassCard(corner = 12.dp, contentPadding = 8.dp, onClick = onCancel) {
-                Icon(Icons.Filled.Close, contentDescription = "Cancel", tint = Glass.textFaint, modifier = Modifier.size(18.dp))
+                Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.action_cancel), tint = Glass.textFaint, modifier = Modifier.size(18.dp))
             }
         }
     }
@@ -319,10 +331,9 @@ private fun ZenScaffoldWrapper(
     val context = LocalContext.current
     val wallpaper = remember { ZenPrefs(context).wallpaper }
     ZenScaffold(
-        title = "Schedule focus",
-        subtitle = "You'll be notified to start at the set time.",
+        title = stringResource(R.string.schedule_title),
+        subtitle = stringResource(R.string.schedule_subtitle),
         wallpaper = wallpaper,
-        actionLabel = "Done",
         onAction = onDone,
         content = content
     )
@@ -332,14 +343,14 @@ private fun formatClock(context: android.content.Context, millis: Long): String 
     DateFormat.getTimeFormat(context).format(Date(millis))
 
 /** "Today" / "Tomorrow" / weekday for the given instant relative to now. */
-private fun relativeDay(millis: Long): String {
+private fun relativeDay(context: android.content.Context, millis: Long): String {
     val now = Calendar.getInstance()
     val then = Calendar.getInstance().apply { timeInMillis = millis }
     val today = now.get(Calendar.DAY_OF_YEAR)
     val year = now.get(Calendar.YEAR)
     return when {
-        then.get(Calendar.YEAR) == year && then.get(Calendar.DAY_OF_YEAR) == today -> "Today"
-        then.get(Calendar.YEAR) == year && then.get(Calendar.DAY_OF_YEAR) == today + 1 -> "Tomorrow"
+        then.get(Calendar.YEAR) == year && then.get(Calendar.DAY_OF_YEAR) == today -> context.getString(R.string.schedule_today)
+        then.get(Calendar.YEAR) == year && then.get(Calendar.DAY_OF_YEAR) == today + 1 -> context.getString(R.string.schedule_tomorrow)
         else -> android.text.format.DateFormat.format("EEE", then).toString()
     }
 }

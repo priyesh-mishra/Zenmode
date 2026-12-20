@@ -6,6 +6,7 @@ import android.content.ComponentName
 import android.content.Context
 import com.urbanmonk.zenmode.R
 import com.urbanmonk.zenmode.session.SessionStore
+import com.urbanmonk.zenmode.settings.AppLanguage
 
 class ZenDeviceAdminReceiver : DeviceAdminReceiver() {
 
@@ -15,12 +16,13 @@ class ZenDeviceAdminReceiver : DeviceAdminReceiver() {
      * prevent the user from disabling or uninstalling them. Deactivating here
      * ends enforcement; the text just makes sure that is a deliberate choice.
      */
-    override fun onDisableRequested(context: Context, intent: android.content.Intent): CharSequence {
+    override fun onDisableRequested(receiverContext: Context, intent: android.content.Intent): CharSequence {
+        val context = AppLanguage.wrap(receiverContext)
         val store = SessionStore(context)
         return if (store.isActive) {
-            "A Zen session is still running. Turning this off will end it early."
+            context.getString(R.string.admin_disable_active)
         } else {
-            "Zen Mode will no longer be able to lock the screen during sessions."
+            context.getString(R.string.admin_disable_idle)
         }
     }
 

@@ -1,5 +1,8 @@
 package com.urbanmonk.zenmode.session
 
+import androidx.annotation.StringRes
+import com.urbanmonk.zenmode.R
+
 /**
  * The streak ladder: a journey through the four elements.
  *
@@ -23,12 +26,13 @@ enum class Glow { NONE, SOFT, SILVER, GOLD, RADIANT }
 
 data class Rank(
     val days: Int,
-    val name: String,
+    /** Display name, translated. */
+    @param:StringRes val name: Int,
     val element: Element,
     val glow: Glow,
     /** Stable id, also the drop-in art name: res/drawable-nodpi/rank_<key>. */
     val key: String,
-    val motto: String,
+    @param:StringRes val motto: Int,
     /** Art to show until rank_<key> exists. */
     val fallbackArt: String? = null
 )
@@ -37,13 +41,13 @@ object Ranks {
 
     val ladder: List<Rank> = listOf(
         // Everyone starts here; not celebrated.
-        Rank(0, "Novice Monk", Element.SPIRIT, Glow.NONE, "novice_monk", "Every journey starts with one quiet breath."),
-        Rank(1, "Earth Initiate", Element.EARTH, Glow.SOFT, "earth_initiate", "The ground wakes beneath you."),
-        Rank(3, "Earth Guardian", Element.EARTH, Glow.SILVER, "earth_guardian", "Unmoved by distraction."),
-        Rank(7, "Earth Ascendant", Element.EARTH, Glow.GOLD, "earth_ascendant", "The mountain answers to you."),
-        Rank(10, "Inner Flame", Element.FIRE, Glow.SILVER, "inner_flame", "A quiet fire that does not go out."),
-        Rank(14, "Blazing Spirit", Element.FIRE, Glow.GOLD, "blazing_spirit", "Your focus burns bright."),
-        Rank(21, "Soul of Agni", Element.FIRE, Glow.RADIANT, "soul_of_agni", "Three weeks. The fire is yours to command."),
+        Rank(0, R.string.rank_novice_monk, Element.SPIRIT, Glow.NONE, "novice_monk", R.string.motto_novice_monk),
+        Rank(1, R.string.rank_earth_initiate, Element.EARTH, Glow.SOFT, "earth_initiate", R.string.motto_earth_initiate),
+        Rank(3, R.string.rank_earth_guardian, Element.EARTH, Glow.SILVER, "earth_guardian", R.string.motto_earth_guardian),
+        Rank(7, R.string.rank_earth_ascendant, Element.EARTH, Glow.GOLD, "earth_ascendant", R.string.motto_earth_ascendant),
+        Rank(10, R.string.rank_inner_flame, Element.FIRE, Glow.SILVER, "inner_flame", R.string.motto_inner_flame),
+        Rank(14, R.string.rank_blazing_spirit, Element.FIRE, Glow.GOLD, "blazing_spirit", R.string.motto_blazing_spirit),
+        Rank(21, R.string.rank_soul_of_agni, Element.FIRE, Glow.RADIANT, "soul_of_agni", R.string.motto_soul_of_agni),
     )
 
     /** Highest rank earned for a best streak (Novice Monk at zero). */

@@ -1,5 +1,6 @@
 package com.urbanmonk.zenmode.ui
 
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -24,8 +25,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.urbanmonk.zenmode.R
+import com.urbanmonk.zenmode.settings.AppLanguage
 import com.urbanmonk.zenmode.settings.ZenPrefs
 import com.urbanmonk.zenmode.ui.components.Glass
 import com.urbanmonk.zenmode.ui.components.GlassBox
@@ -35,6 +39,10 @@ import com.urbanmonk.zenmode.ui.wallpaper.ZenBackground
 import com.urbanmonk.zenmode.ui.wallpaper.ZenWallpaper
 
 class WallpaperActivity : ComponentActivity() {
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguage.wrap(newBase))
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
@@ -63,8 +71,8 @@ private fun WallpaperScreen(onDone: () -> Unit) {
     }
 
     ZenScaffold(
-        title = "Background",
-        subtitle = "Shown behind the countdown. Live ones move.",
+        title = stringResource(R.string.wallpaper_title),
+        subtitle = stringResource(R.string.wallpaper_subtitle),
         wallpaper = wallpaper,
         onAction = onDone
     ) {
@@ -107,14 +115,14 @@ private fun WallpaperScreen(onDone: () -> Unit) {
                             horizontalArrangement = Arrangement.spacedBy(5.dp)
                         ) {
                             Text(
-                                option.label,
+                                stringResource(option.label),
                                 color = if (option == wallpaper) Glass.textPrimary else Glass.textFaint,
                                 fontSize = 11.sp
                             )
                             val badge = when {
-                                isUserPhoto && !hasPhoto -> "choose"
-                                isUserPhoto && option == wallpaper -> "change"
-                                option.isLive -> "live"
+                                isUserPhoto && !hasPhoto -> stringResource(R.string.wallpaper_badge_choose)
+                                isUserPhoto && option == wallpaper -> stringResource(R.string.wallpaper_badge_change)
+                                option.isLive -> stringResource(R.string.wallpaper_badge_live)
                                 else -> null
                             }
                             if (badge != null) {

@@ -17,9 +17,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.urbanmonk.zenmode.R
 import com.urbanmonk.zenmode.ui.wallpaper.ZenBackground
 import com.urbanmonk.zenmode.ui.wallpaper.ZenWallpaper
 
@@ -35,7 +37,7 @@ fun ZenScaffold(
     title: String,
     subtitle: String? = null,
     wallpaper: ZenWallpaper,
-    actionLabel: String = "Done",
+    actionLabel: String? = null,
     onAction: () -> Unit,
     /** Pinned to the page rather than the scrolling body, e.g. a corner action. */
     overlay: @Composable BoxScope.() -> Unit = {},
@@ -74,7 +76,7 @@ fun ZenScaffold(
                     }
                 }
                 GlassCard(corner = 18.dp, contentPadding = 12.dp, onClick = onAction) {
-                    Text(actionLabel, color = Glass.textSecondary, fontSize = 13.sp)
+                    Text(actionLabel ?: stringResource(R.string.action_done), color = Glass.textSecondary, fontSize = 13.sp)
                 }
             }
 

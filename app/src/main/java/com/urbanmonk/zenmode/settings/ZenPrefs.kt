@@ -39,8 +39,21 @@ class ZenPrefs(context: Context) {
         get() = prefs.getBoolean(KEY_SEEN_JOURNEY_INTRO, false)
         set(value) = prefs.edit().putBoolean(KEY_SEEN_JOURNEY_INTRO, value).apply()
 
+    /**
+     * Which island Bodhi was last shown on: true for the Earth stone sanctuary,
+     * false for the blossom island, null until the user has picked one.
+     */
+    var earthIsland: Boolean?
+        get() = when (prefs.getString(KEY_ISLAND, null)) {
+            "earth" -> true
+            "novice" -> false
+            else -> null
+        }
+        set(value) = prefs.edit().putString(KEY_ISLAND, value?.let { if (it) "earth" else "novice" }).apply()
+
     private companion object {
         const val PREFS_NAME = "zen_prefs"
+        const val KEY_ISLAND = "island"
         const val KEY_SOUND = "sound"
         const val KEY_WALLPAPER = "wallpaper"
         // New key name so an old minutes value can't be misread as seconds.

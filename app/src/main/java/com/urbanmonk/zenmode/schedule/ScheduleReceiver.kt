@@ -9,6 +9,7 @@ import android.content.Intent
 import android.text.format.DateFormat
 import androidx.core.app.NotificationCompat
 import com.urbanmonk.zenmode.R
+import com.urbanmonk.zenmode.settings.AppLanguage
 import com.urbanmonk.zenmode.ui.MainActivity
 import com.urbanmonk.zenmode.ui.ScheduleActivity
 import java.util.Date
@@ -27,7 +28,8 @@ import java.util.Date
  */
 class ScheduleReceiver : BroadcastReceiver() {
 
-    override fun onReceive(context: Context, intent: Intent) {
+    override fun onReceive(receiverContext: Context, intent: Intent) {
+        val context = AppLanguage.wrap(receiverContext)
         val id = intent.getIntExtra(EXTRA_ID, -1)
         if (id < 0) return
         when (intent.action) {
@@ -189,9 +191,9 @@ class ScheduleReceiver : BroadcastReceiver() {
             val hours = totalSeconds / 3600
             val minutes = (totalSeconds % 3600) / 60
             return when {
-                hours > 0 && minutes > 0 -> "$hours h $minutes min"
-                hours > 0 -> "$hours h"
-                else -> "$minutes min"
+                hours > 0 && minutes > 0 -> context.getString(R.string.len_hours_minutes, hours, minutes)
+                hours > 0 -> context.getString(R.string.len_hours, hours)
+                else -> context.getString(R.string.len_minutes, minutes)
             }
         }
     }

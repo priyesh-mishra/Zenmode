@@ -34,10 +34,12 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.urbanmonk.zenmode.R
 import com.urbanmonk.zenmode.session.Element
 import com.urbanmonk.zenmode.session.Glow
 import com.urbanmonk.zenmode.session.Rank
@@ -74,10 +76,12 @@ fun RankBadge(
     val live = animate && !locked
     val pulseNow = if (live) pulse else 0.8f
 
+    val name = stringResource(rank.name)
+    val description = if (locked) stringResource(R.string.rank_locked_description, name) else name
     Box(
         modifier = modifier
             .size(size)
-            .semantics { contentDescription = if (locked) "${rank.name}, locked" else rank.name },
+            .semantics { contentDescription = description },
         contentAlignment = Alignment.Center
     ) {
         // Halo and rim sit behind/around the face.

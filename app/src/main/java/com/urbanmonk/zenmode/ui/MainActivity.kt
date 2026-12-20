@@ -8,14 +8,14 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import androidx.compose.runtime.LaunchedEffect
-import android.widget.Toast
 import android.provider.Settings
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,6 +39,7 @@ import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -48,25 +49,32 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import com.urbanmonk.zenmode.R
 import com.urbanmonk.zenmode.admin.ZenDeviceAdminReceiver
-import com.urbanmonk.zenmode.session.Ranks
 import com.urbanmonk.zenmode.billing.RankProtection
 import com.urbanmonk.zenmode.billing.RankProtectionBilling
-import com.urbanmonk.zenmode.update.ForcedUpdate
+import com.urbanmonk.zenmode.session.Ranks
 import com.urbanmonk.zenmode.session.SessionHistory
 import com.urbanmonk.zenmode.session.SessionStore
+import com.urbanmonk.zenmode.settings.AppLanguage
 import com.urbanmonk.zenmode.settings.ZenPrefs
 import com.urbanmonk.zenmode.ui.components.DurationWheelPicker
 import com.urbanmonk.zenmode.ui.components.Glass
 import com.urbanmonk.zenmode.ui.components.GlassCard
 import com.urbanmonk.zenmode.ui.components.formatDuration
 import com.urbanmonk.zenmode.ui.wallpaper.ZenBackground
+import com.urbanmonk.zenmode.update.ForcedUpdate
 
 class MainActivity : ComponentActivity() {
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguage.wrap(newBase))
+    }
 
     private var billing: RankProtectionBilling? = null
     private var updates: ForcedUpdate? = null
@@ -74,6 +82,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        // Bodhi's island sounds load in the background, ready before he is tapped.
+        IslandSounds.warm(this)
 
         // A session outlives the process, so opening the launcher icon mid-session
         // must land on the lock screen rather than here.
@@ -104,7 +114,7 @@ class MainActivity : ComponentActivity() {
 
     private fun buyProtection() {
         if (billing?.buy(this) != true) {
-            Toast.makeText(this, "Rank protection isn't available right now. Try again later.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, R.string.protection_unavailable, Toast.LENGTH_LONG).show()
         }
     }
 
@@ -145,8 +155,8 @@ private fun isSetupComplete(context: Context): Boolean =
     buildPrerequisites(context, {}, {}, {}).all { it.satisfied }
 
 private data class Prerequisite(
-    val title: String,
-    val rationale: String,
+    @param:StringRes val title: Int,
+    @param:StringRes val rationale: Int,
     val icon: ImageVector,
     val satisfied: Boolean,
     val action: () -> Unit
@@ -254,13 +264,13 @@ private fun HomeScreen(onStart: (Int) -> Unit, onBuyProtection: () -> Unit, pref
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        "Zen Mode",
+                        stringResource(R.string.app_name),
                         color = Glass.textPrimary,
                         fontSize = 26.sp,
                         fontWeight = FontWeight.Medium
                     )
                     Text(
-                        "Leaving locks the screen. Calls still reach you.",
+                        stringResource(R.string.home_tagline),
                         color = Glass.textFaint,
                         fontSize = 12.sp,
                         modifier = Modifier.padding(top = 2.dp)
@@ -271,7 +281,7 @@ private fun HomeScreen(onStart: (Int) -> Unit, onBuyProtection: () -> Unit, pref
                     contentPadding = 12.dp,
                     onClick = { settingsLauncher.launch(Intent(context, SettingsActivity::class.java)) }
                 ) {
-                    Text("Settings", color = Glass.textSecondary, fontSize = 13.sp)
+                    Text(stringResource(R.string.home_settings), color = Glass.textSecondary, fontSize = 13.sp)
                 }
             }
 
@@ -308,13 +318,13 @@ private fun HomeScreen(onStart: (Int) -> Unit, onBuyProtection: () -> Unit, pref
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Sound", color = Glass.textFaint, fontSize = 11.sp)
-                        Text(sound.label, color = Glass.textPrimary, fontSize = 15.sp)
+                        Text(stringResource(R.string.home_sound), color = Glass.textFaint, fontSize = 11.sp)
+                        Text(stringResource(sound.label), color = Glass.textPrimary, fontSize = 15.sp)
                     }
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Background", color = Glass.textFaint, fontSize = 11.sp)
+                        Text(stringResource(R.string.home_background), color = Glass.textFaint, fontSize = 11.sp)
                         Text(
-                            wallpaper.label + if (wallpaper.isLive) " (live)" else "",
+                            wallpaperName(wallpaper),
                             color = Glass.textPrimary,
                             fontSize = 15.sp
                         )
@@ -328,14 +338,14 @@ private fun HomeScreen(onStart: (Int) -> Unit, onBuyProtection: () -> Unit, pref
             if (outstanding.isNotEmpty()) {
                 Spacer(Modifier.height(20.dp))
                 Text(
-                    "Perform the following actions",
+                    stringResource(R.string.home_actions_title),
                     color = Glass.textPrimary,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
                     modifier = Modifier.fillMaxWidth()
                 )
                 Text(
-                    "Grant these so Zen Mode can hold your focus. Tap each to set it up.",
+                    stringResource(R.string.home_actions_subtitle),
                     color = Glass.textFaint,
                     fontSize = 12.sp,
                     modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 10.dp)
@@ -355,9 +365,9 @@ private fun HomeScreen(onStart: (Int) -> Unit, onBuyProtection: () -> Unit, pref
             ) {
                 Text(
                     text = when {
-                        !setupComplete -> "Finish setup first"
-                        !durationValid -> "Set at least 1 minute"
-                        else -> "Begin ${formatDuration(totalSeconds)}"
+                        !setupComplete -> stringResource(R.string.home_finish_setup)
+                        !durationValid -> stringResource(R.string.home_min_duration)
+                        else -> stringResource(R.string.home_begin, formatDuration(context, totalSeconds))
                     },
                     color = if (ready) Glass.textPrimary else Glass.textFaint,
                     fontSize = 17.sp,
@@ -378,8 +388,8 @@ private fun HomeScreen(onStart: (Int) -> Unit, onBuyProtection: () -> Unit, pref
                     onClick = { settingsLauncher.launch(Intent(context, ScheduleActivity::class.java)) }
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Schedule for later", color = Glass.textSecondary, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                        Text("→", color = Glass.textFaint, fontSize = 16.sp)
+                        Text(stringResource(R.string.home_schedule_later), color = Glass.textSecondary, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                        Text(forwardArrow(), color = Glass.textFaint, fontSize = 16.sp)
                     }
                 }
             }
@@ -406,9 +416,9 @@ private fun PrerequisiteRow(prerequisite: Prerequisite) {
             )
             Spacer(Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(prerequisite.title, color = Glass.textPrimary, fontSize = 15.sp)
+                Text(stringResource(prerequisite.title), color = Glass.textPrimary, fontSize = 15.sp)
                 Text(
-                    prerequisite.rationale,
+                    stringResource(prerequisite.rationale),
                     color = Glass.textFaint,
                     fontSize = 12.sp,
                     modifier = Modifier.padding(top = 2.dp)
@@ -416,7 +426,7 @@ private fun PrerequisiteRow(prerequisite: Prerequisite) {
             }
             Spacer(Modifier.width(12.dp))
             Text(
-                text = "Allow",
+                text = stringResource(R.string.action_allow),
                 color = Glass.accent,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Medium
@@ -435,26 +445,24 @@ private fun buildPrerequisites(
     val prerequisites = mutableListOf<Prerequisite>()
 
     prerequisites += Prerequisite(
-        title = "Allow admin mode",
-        rationale = "Lets Zen Mode lock the screen when you leave a session. " +
-            "It cannot erase data or read your screen.",
+        title = R.string.prereq_admin_title,
+        rationale = R.string.prereq_admin_body,
         icon = Icons.Filled.AdminPanelSettings,
         satisfied = ZenDeviceAdminReceiver.isActive(context),
         action = onRequestAdmin
     )
 
     prerequisites += Prerequisite(
-        title = "Set a screen lock",
-        rationale = "A PIN, pattern or biometric is what makes locking mean " +
-            "anything. Without one the lock screen is a single swipe.",
+        title = R.string.prereq_lock_title,
+        rationale = R.string.prereq_lock_body,
         icon = Icons.Filled.Lock,
         satisfied = keyguardManager?.isDeviceSecure == true,
         action = { onOpenSettings(Intent(Settings.ACTION_SECURITY_SETTINGS)) }
     )
 
     prerequisites += Prerequisite(
-        title = "Allow display over apps",
-        rationale = "Used only to bring the Zen screen back after a restart.",
+        title = R.string.prereq_overlay_title,
+        rationale = R.string.prereq_overlay_body,
         icon = Icons.Filled.Layers,
         satisfied = Settings.canDrawOverlays(context),
         action = {
@@ -468,9 +476,8 @@ private fun buildPrerequisites(
     )
 
     prerequisites += Prerequisite(
-        title = "Allow phone state",
-        rationale = "Detects incoming calls so a session steps aside instead of " +
-            "locking you out of answering.",
+        title = R.string.prereq_phone_title,
+        rationale = R.string.prereq_phone_body,
         icon = Icons.Filled.Phone,
         satisfied = ContextCompat.checkSelfPermission(
             context,
@@ -481,9 +488,8 @@ private fun buildPrerequisites(
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         prerequisites += Prerequisite(
-            title = "Allow notifications",
-            rationale = "Carries the ongoing session notification, which keeps " +
-                "the timer and ambience running.",
+            title = R.string.prereq_notif_title,
+            rationale = R.string.prereq_notif_body,
             icon = Icons.Filled.Notifications,
             satisfied = ContextCompat.checkSelfPermission(
                 context,

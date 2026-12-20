@@ -1,5 +1,6 @@
 package com.urbanmonk.zenmode.ui
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -26,14 +27,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.urbanmonk.zenmode.R
-import com.urbanmonk.zenmode.settings.ZenPrefs
 import com.urbanmonk.zenmode.billing.RankProtection
 import com.urbanmonk.zenmode.billing.RankProtectionBilling
 import com.urbanmonk.zenmode.session.SessionHistory
+import com.urbanmonk.zenmode.settings.AppLanguage
+import com.urbanmonk.zenmode.settings.ZenPrefs
 import com.urbanmonk.zenmode.ui.components.Glass
 import com.urbanmonk.zenmode.ui.components.GlassBox
 import com.urbanmonk.zenmode.ui.components.GlassCard
@@ -42,6 +47,10 @@ import com.urbanmonk.zenmode.ui.components.ZenScaffold
 private const val SUPPORT_URL = "https://ko-fi.com/mad0xx"
 
 class SettingsActivity : ComponentActivity() {
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguage.wrap(newBase))
+    }
     private var billing: RankProtectionBilling? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -53,7 +62,7 @@ class SettingsActivity : ComponentActivity() {
 
     private fun buyProtection() {
         if (billing?.buy(this) != true) {
-            Toast.makeText(this, "Rank protection isn't available right now. Try again later.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, R.string.protection_unavailable, Toast.LENGTH_LONG).show()
         }
     }
 
@@ -79,7 +88,7 @@ private fun SettingsScreen(onDone: () -> Unit, onBuyProtection: () -> Unit) {
     val wallpaper = remember(refreshToken) { prefs.wallpaper }
 
     ZenScaffold(
-        title = "Settings",
+        title = stringResource(R.string.settings_title),
         wallpaper = wallpaper,
         onAction = onDone,
         overlay = {
@@ -104,7 +113,7 @@ private fun SettingsScreen(onDone: () -> Unit, onBuyProtection: () -> Unit) {
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_coffee),
-                    contentDescription = "Buy me a coffee",
+                    contentDescription = stringResource(R.string.settings_coffee),
                     tint = Glass.accent,
                     modifier = Modifier.padding(11.dp).size(22.dp)
                 )
@@ -113,26 +122,32 @@ private fun SettingsScreen(onDone: () -> Unit, onBuyProtection: () -> Unit) {
     ) {
         val history = remember { SessionHistory(context) }
         SettingsRow(
-            label = "Rank protection",
+            label = stringResource(R.string.settings_protection),
             value = if (RankProtection.active) {
-                "Active · ${history.freezesLeft()} of 5 streak freezes left this month"
+                stringResource(R.string.settings_protection_active, history.freezesLeft())
             } else {
-                "Never lose a rank, plus 5 streak freezes a month. " +
-                    (RankProtection.price?.let { "Tap to buy · $it" } ?: "Tap to buy")
+                RankProtection.price?.let { stringResource(R.string.settings_protection_offer_price, it) }
+                    ?: stringResource(R.string.settings_protection_offer)
             },
             onClick = { if (!RankProtection.active) onBuyProtection() }
         )
 
         SettingsRow(
-            label = "Sound",
-            value = sound.label,
+            label = stringResource(R.string.settings_sound),
+            value = stringResource(sound.label),
             onClick = { childLauncher.launch(Intent(context, SoundActivity::class.java)) }
         )
 
         SettingsRow(
-            label = "Background wallpaper",
-            value = wallpaper.label + if (wallpaper.isLive) " (live)" else "",
+            label = stringResource(R.string.settings_wallpaper),
+            value = wallpaperName(wallpaper),
             onClick = { childLauncher.launch(Intent(context, WallpaperActivity::class.java)) }
+        )
+
+        SettingsRow(
+            label = stringResource(R.string.settings_language),
+            value = AppLanguage.currentName(context),
+            onClick = { childLauncher.launch(Intent(context, LanguageActivity::class.java)) }
         )
     }
 }
@@ -155,7 +170,7 @@ private fun SettingsRow(label: String, value: String, onClick: () -> Unit) {
                     modifier = Modifier.padding(top = 3.dp)
                 )
             }
-            Text("›", color = Glass.textSecondary, fontSize = 20.sp)
+            Text(if (LocalLayoutDirection.current == LayoutDirection.Rtl) "‹" else "›", color = Glass.textSecondary, fontSize = 20.sp)
         }
     }
 }

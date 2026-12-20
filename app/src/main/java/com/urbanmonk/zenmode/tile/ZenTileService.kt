@@ -2,12 +2,14 @@ package com.urbanmonk.zenmode.tile
 
 import android.annotation.SuppressLint
 import android.app.PendingIntent
+import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import com.urbanmonk.zenmode.R
 import com.urbanmonk.zenmode.session.SessionStore
+import com.urbanmonk.zenmode.settings.AppLanguage
 import com.urbanmonk.zenmode.settings.ZenPrefs
 import com.urbanmonk.zenmode.ui.ZenLockActivity
 import com.urbanmonk.zenmode.ui.components.formatDuration
@@ -20,6 +22,10 @@ import com.urbanmonk.zenmode.widget.ZenSurfaces
  */
 class ZenTileService : TileService() {
 
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguage.wrap(newBase))
+    }
+
     override fun onStartListening() {
         super.onStartListening()
         val tile = qsTile ?: return
@@ -29,7 +35,7 @@ class ZenTileService : TileService() {
         tile.subtitle = if (active) {
             getString(R.string.tile_subtitle_active)
         } else {
-            formatDuration(ZenPrefs(this).lastDurationSeconds)
+            formatDuration(this, ZenPrefs(this).lastDurationSeconds)
         }
         tile.updateTile()
     }

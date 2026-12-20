@@ -19,6 +19,7 @@ import com.urbanmonk.zenmode.R
 import com.urbanmonk.zenmode.audio.AmbientPlayer
 import com.urbanmonk.zenmode.session.SessionStore
 import com.urbanmonk.zenmode.session.ZenState
+import com.urbanmonk.zenmode.settings.AppLanguage
 import com.urbanmonk.zenmode.settings.ZenPrefs
 import com.urbanmonk.zenmode.telephony.CallMonitor
 import com.urbanmonk.zenmode.ui.ZenLockActivity
@@ -35,6 +36,10 @@ import com.urbanmonk.zenmode.ui.ZenLockActivity
  * launches [ZenLockActivity] and lets the activity start this service instead.
  */
 class ZenSessionService : Service() {
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguage.wrap(newBase))
+    }
 
     private lateinit var store: SessionStore
     private lateinit var player: AmbientPlayer

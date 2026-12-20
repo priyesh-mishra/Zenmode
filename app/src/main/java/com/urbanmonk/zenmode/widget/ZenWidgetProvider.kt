@@ -9,6 +9,7 @@ import android.widget.RemoteViews
 import com.urbanmonk.zenmode.R
 import com.urbanmonk.zenmode.session.SessionHistory
 import com.urbanmonk.zenmode.session.SessionStore
+import com.urbanmonk.zenmode.settings.AppLanguage
 import com.urbanmonk.zenmode.settings.ZenPrefs
 import com.urbanmonk.zenmode.ui.ZenLockActivity
 import com.urbanmonk.zenmode.ui.components.formatDuration
@@ -20,8 +21,8 @@ import com.urbanmonk.zenmode.ui.formatFocus
  */
 class ZenWidgetProvider : AppWidgetProvider() {
 
-    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
-        ids.forEach { manager.updateAppWidget(it, buildViews(context)) }
+    override fun onUpdate(providerContext: Context, manager: AppWidgetManager, ids: IntArray) {
+        ids.forEach { manager.updateAppWidget(it, buildViews(providerContext)) }
     }
 
     companion object {
@@ -33,7 +34,8 @@ class ZenWidgetProvider : AppWidgetProvider() {
             ids.forEach { manager.updateAppWidget(it, views) }
         }
 
-        private fun buildViews(context: Context): RemoteViews {
+        private fun buildViews(baseContext: Context): RemoteViews {
+            val context = AppLanguage.wrap(baseContext)
             val active = SessionStore(context).isActive
             val history = SessionHistory(context)
             val streak = history.streakDays
@@ -41,7 +43,7 @@ class ZenWidgetProvider : AppWidgetProvider() {
             val views = RemoteViews(context.packageName, R.layout.widget_zen)
             views.setTextViewText(
                 R.id.widget_today,
-                context.getString(R.string.widget_today, formatFocus(history.todayMillis))
+                context.getString(R.string.widget_today, formatFocus(context, history.todayMillis))
             )
             views.setTextViewText(
                 R.id.widget_streak,
@@ -54,7 +56,7 @@ class ZenWidgetProvider : AppWidgetProvider() {
                 } else {
                     context.getString(
                         R.string.widget_action_start,
-                        formatDuration(ZenPrefs(context).lastDurationSeconds)
+                        formatDuration(context, ZenPrefs(context).lastDurationSeconds)
                     )
                 }
             )

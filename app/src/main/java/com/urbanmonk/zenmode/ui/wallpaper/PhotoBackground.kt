@@ -76,27 +76,33 @@ fun PhotoBackground(
                 }
         )
 
-        Canvas(Modifier.fillMaxSize()) {
-            fun shade(alpha: Float) = Color.Black.copy(alpha = (alpha * scrim).coerceIn(0f, 1f))
+        PhotoScrim(scrim)
+    }
+}
 
-            // Overall knock-down, weighted to the edges.
-            drawRect(
-                brush = Brush.verticalGradient(
-                    colors = listOf(shade(0.52f), shade(0.30f), shade(0.36f), shade(0.62f))
-                )
+/** Darkening over a photo or video background so the white countdown stays readable. */
+@Composable
+internal fun PhotoScrim(scrim: Float) {
+    Canvas(Modifier.fillMaxSize()) {
+        fun shade(alpha: Float) = Color.Black.copy(alpha = (alpha * scrim).coerceIn(0f, 1f))
+
+        // Overall knock-down, weighted to the edges.
+        drawRect(
+            brush = Brush.verticalGradient(
+                colors = listOf(shade(0.52f), shade(0.30f), shade(0.36f), shade(0.62f))
             )
-            // Extra shade behind the countdown, which sits at ~44% height.
-            val focus = Offset(size.width * 0.5f, size.height * 0.44f)
-            val radius = size.minDimension * 0.85f
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(shade(0.34f), Color.Transparent),
-                    center = focus,
-                    radius = radius
-                ),
-                radius = radius,
-                center = focus
-            )
-        }
+        )
+        // Extra shade behind the countdown, which sits at ~44% height.
+        val focus = Offset(size.width * 0.5f, size.height * 0.44f)
+        val radius = size.minDimension * 0.85f
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(shade(0.34f), Color.Transparent),
+                center = focus,
+                radius = radius
+            ),
+            radius = radius,
+            center = focus
+        )
     }
 }
