@@ -222,4 +222,6 @@
     <string name="island_hint_novice">বোধি বা গাছে ট্যাপ করুন · চারপাশ দেখতে টানুন</string>
     <string name="island_name_novice">ফুল</string>
     <string name="island_name_earth">পাথর</string>
+    <string name="island_hint_fire">আগ্নেয়গিরি, মাটি, পাথর বা বোধিতে ট্যাপ করুন · চারপাশ দেখতে টানুন</string>
+    <string name="island_name_fire">আগুন</string>
 </resources>

@@ -281,4 +281,6 @@
     <string name="island_hint_novice">Tap Bodhi or the tree · drag to look around</string>
     <string name="island_name_novice">Blossom</string>
     <string name="island_name_earth">Stone</string>
+    <string name="island_hint_fire">Tap the volcano, ground, rocks or Bodhi · drag to look around</string>
+    <string name="island_name_fire">Fire</string>
 </resources>

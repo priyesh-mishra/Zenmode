@@ -234,4 +234,6 @@
     <string name="island_hint_novice">Нажмите на Бодхи или дерево · проведите, чтобы осмотреться</string>
     <string name="island_name_novice">Цветы</string>
     <string name="island_name_earth">Камень</string>
+    <string name="island_hint_fire">Нажмите на вулкан, землю, камни или Бодхи · проведите, чтобы осмотреться</string>
+    <string name="island_name_fire">Огонь</string>
 </resources>

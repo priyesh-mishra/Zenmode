@@ -222,4 +222,6 @@
     <string name="island_hint_novice">Tocca Bodhi o l\'albero · trascina per guardarti intorno</string>
     <string name="island_name_novice">Fiori</string>
     <string name="island_name_earth">Pietra</string>
+    <string name="island_hint_fire">Tocca il vulcano, il terreno, le rocce o Bodhi · trascina per guardarti intorno</string>
+    <string name="island_name_fire">Fuoco</string>
 </resources>

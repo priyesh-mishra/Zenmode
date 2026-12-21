@@ -222,4 +222,6 @@
     <string name="island_hint_novice">బోధి లేదా చెట్టుపై నొక్కండి · చుట్టూ చూడటానికి లాగండి</string>
     <string name="island_name_novice">పూలు</string>
     <string name="island_name_earth">రాయి</string>
+    <string name="island_hint_fire">అగ్నిపర్వతం, నేల, రాళ్లు లేదా బోధిపై నొక్కండి · చుట్టూ చూడటానికి లాగండి</string>
+    <string name="island_name_fire">అగ్ని</string>
 </resources>

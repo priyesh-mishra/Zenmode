@@ -216,4 +216,6 @@
     <string name="island_hint_novice">Nhấn vào Bodhi hoặc cái cây · kéo để nhìn xung quanh</string>
     <string name="island_name_novice">Hoa</string>
     <string name="island_name_earth">Đá</string>
+    <string name="island_hint_fire">Nhấn vào núi lửa, mặt đất, đá hoặc Bodhi · kéo để nhìn xung quanh</string>
+    <string name="island_name_fire">Lửa</string>
 </resources>

@@ -246,4 +246,6 @@
     <string name="island_hint_novice">انقر على بودهي أو الشجرة · اسحب للنظر حولك</string>
     <string name="island_name_novice">الزهور</string>
     <string name="island_name_earth">الحجر</string>
+    <string name="island_hint_fire">انقر على البركان أو الأرض أو الصخور أو بودهي · اسحب للنظر حولك</string>
+    <string name="island_name_fire">النار</string>
 </resources>

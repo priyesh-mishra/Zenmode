@@ -222,4 +222,6 @@
     <string name="island_hint_novice">Bodhi\'ye veya ağaca dokunun · etrafa bakmak için sürükleyin</string>
     <string name="island_name_novice">Çiçek</string>
     <string name="island_name_earth">Taş</string>
+    <string name="island_hint_fire">Yanardağa, zemine, kayalara veya Bodhi\'ye dokunun · etrafa bakmak için sürükleyin</string>
+    <string name="island_name_fire">Ateş</string>
 </resources>

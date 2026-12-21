@@ -222,4 +222,6 @@
     <string name="island_hint_novice">बोधी किंवा झाडावर टॅप करा · आजूबाजूला पाहण्यासाठी ओढा</string>
     <string name="island_name_novice">फुले</string>
     <string name="island_name_earth">दगड</string>
+    <string name="island_hint_fire">ज्वालामुखी, जमीन, खडक किंवा बोधीवर टॅप करा · आजूबाजूला पाहण्यासाठी ओढा</string>
+    <string name="island_name_fire">अग्नी</string>
 </resources>

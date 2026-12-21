@@ -216,4 +216,6 @@
     <string name="island_hint_novice">ボーディか木をタップ · ドラッグで見回す</string>
     <string name="island_name_novice">花</string>
     <string name="island_name_earth">石</string>
+    <string name="island_hint_fire">火山、地面、岩、ボーディをタップ · ドラッグで見回す</string>
+    <string name="island_name_fire">火</string>
 </resources>

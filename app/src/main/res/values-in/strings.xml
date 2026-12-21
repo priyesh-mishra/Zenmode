@@ -216,4 +216,6 @@
     <string name="island_hint_novice">Ketuk Bodhi atau pohon · seret untuk melihat sekeliling</string>
     <string name="island_name_novice">Bunga</string>
     <string name="island_name_earth">Batu</string>
+    <string name="island_hint_fire">Ketuk gunung berapi, tanah, batu, atau Bodhi · seret untuk melihat sekeliling</string>
+    <string name="island_name_fire">Api</string>
 </resources>

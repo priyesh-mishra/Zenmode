@@ -216,4 +216,6 @@
     <string name="island_hint_novice">보디나 나무를 탭하세요 · 드래그해서 둘러보기</string>
     <string name="island_name_novice">꽃</string>
     <string name="island_name_earth">돌</string>
+    <string name="island_hint_fire">화산, 땅, 바위, 보디를 탭하세요 · 드래그해서 둘러보기</string>
+    <string name="island_name_fire">불</string>
 </resources>

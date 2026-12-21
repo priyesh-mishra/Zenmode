@@ -216,4 +216,6 @@
     <string name="island_hint_novice">点按菩提或树 · 拖动以环顾四周</string>
     <string name="island_name_novice">花</string>
     <string name="island_name_earth">石</string>
+    <string name="island_hint_fire">点按火山、地面、岩石或菩提 · 拖动以环顾四周</string>
+    <string name="island_name_fire">火</string>
 </resources>

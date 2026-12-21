@@ -222,4 +222,6 @@
     <string name="island_hint_novice">போதி அல்லது மரத்தைத் தட்டுங்கள் · சுற்றிப் பார்க்க இழுங்கள்</string>
     <string name="island_name_novice">மலர்</string>
     <string name="island_name_earth">கல்</string>
+    <string name="island_hint_fire">எரிமலை, தரை, பாறைகள் அல்லது போதியைத் தட்டுங்கள் · சுற்றிப் பார்க்க இழுங்கள்</string>
+    <string name="island_name_fire">நெருப்பு</string>
 </resources>

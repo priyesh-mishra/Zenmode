@@ -222,4 +222,6 @@
     <string name="island_hint_novice">बोधि या पेड़ पर टैप करें · चारों ओर देखने के लिए खींचें</string>
     <string name="island_name_novice">फूल</string>
     <string name="island_name_earth">पत्थर</string>
+    <string name="island_hint_fire">ज्वालामुखी, ज़मीन, चट्टानों या बोधि पर टैप करें · चारों ओर देखने के लिए खींचें</string>
+    <string name="island_name_fire">अग्नि</string>
 </resources>

@@ -222,4 +222,6 @@
     <string name="island_hint_novice">Tippe auf Bodhi oder den Baum · ziehen zum Umsehen</string>
     <string name="island_name_novice">Blüten</string>
     <string name="island_name_earth">Stein</string>
+    <string name="island_hint_fire">Tippe auf den Vulkan, den Boden, die Felsen oder Bodhi · ziehen zum Umsehen</string>
+    <string name="island_name_fire">Feuer</string>
 </resources>

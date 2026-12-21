@@ -1,35 +1,36 @@
 package com.urbanmonk.zenmode.ui
 
 import com.urbanmonk.zenmode.session.Element
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
+import com.urbanmonk.zenmode.settings.IslandChoice
+import com.urbanmonk.zenmode.settings.IslandChoice.BLOSSOM
+import com.urbanmonk.zenmode.settings.IslandChoice.FIRE
+import com.urbanmonk.zenmode.settings.IslandChoice.STONE
+import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class IslandAccessTest {
     @Test fun freeAccessAlwaysUsesBlossom() {
         for (element in Element.entries) {
-            for (saved in listOf(true, false, null)) {
-                assertFalse(showStoneIsland(false, saved, element))
+            for (saved in IslandChoice.entries + null) {
+                assertEquals(BLOSSOM, chooseIsland(false, saved, element))
             }
         }
     }
 
     @Test fun ownersKeepExplicitChoiceRegardlessOfRank() {
         for (element in Element.entries) {
-            assertTrue(showStoneIsland(true, true, element))
-            assertFalse(showStoneIsland(true, false, element))
+            for (saved in IslandChoice.entries) assertEquals(saved, chooseIsland(true, saved, element))
         }
     }
 
-    @Test fun onlyPremiumEarthDefaultsToStone() {
-        assertTrue(showStoneIsland(true, null, Element.EARTH))
-        assertFalse(showStoneIsland(true, null, Element.SPIRIT))
-        assertFalse(showStoneIsland(true, null, Element.FIRE))
+    @Test fun premiumDefaultsFollowTheRanksElement() {
+        assertEquals(STONE, chooseIsland(true, null, Element.EARTH))
+        assertEquals(FIRE, chooseIsland(true, null, Element.FIRE))
+        assertEquals(BLOSSOM, chooseIsland(true, null, Element.SPIRIT))
     }
 
     @Test fun refundAndRestoreRespectSavedPreference() {
-        val saved = true
-        assertFalse(showStoneIsland(false, saved, Element.EARTH))
-        assertTrue(showStoneIsland(true, saved, Element.EARTH))
+        assertEquals(BLOSSOM, chooseIsland(false, FIRE, Element.EARTH))
+        assertEquals(FIRE, chooseIsland(true, FIRE, Element.EARTH))
     }
 }

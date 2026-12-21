@@ -43,13 +43,10 @@ class ZenPrefs(context: Context) {
      * Which island Bodhi was last shown on: true for the Earth stone sanctuary,
      * false for the blossom island, null until the user has picked one.
      */
-    var earthIsland: Boolean?
-        get() = when (prefs.getString(KEY_ISLAND, null)) {
-            "earth" -> true
-            "novice" -> false
-            else -> null
-        }
-        set(value) = prefs.edit().putString(KEY_ISLAND, value?.let { if (it) "earth" else "novice" }).apply()
+    /** The island the user picked last, or null if they never picked one. */
+    var island: IslandChoice?
+        get() = prefs.getString(KEY_ISLAND, null)?.let { key -> IslandChoice.entries.firstOrNull { it.key == key } }
+        set(value) = prefs.edit().putString(KEY_ISLAND, value?.key).apply()
 
     private companion object {
         const val PREFS_NAME = "zen_prefs"
@@ -62,3 +59,6 @@ class ZenPrefs(context: Context) {
         const val DEFAULT_DURATION_SECONDS = 30 * 60
     }
 }
+
+/** Bodhi's islands. [key] is what is saved, kept from when there were only two. */
+enum class IslandChoice(val key: String) { BLOSSOM("novice"), STONE("earth"), FIRE("fire") }
