@@ -8,6 +8,7 @@ import android.util.Log
 import com.urbanmonk.zenmode.admin.ZenDeviceAdminReceiver
 import com.urbanmonk.zenmode.session.SessionStore
 import com.urbanmonk.zenmode.session.ZenState
+import com.urbanmonk.zenmode.telephony.CallMonitor
 
 /**
  * Turns "the user left the Zen screen" into a screen lock.
@@ -37,6 +38,9 @@ class LockEnforcer(context: Context) {
         // guard lockNow() would loop: locking pauses the activity and drops its
         // window focus, which calls straight back into enforce().
         if (powerManager?.isInteractive != true) return
+
+        // Asked directly as well: the call flag can trail a call by a second.
+        if (CallMonitor.isCallLive(appContext)) return
 
         val now = SystemClock.elapsedRealtime()
         if (now - lastLockElapsed < MIN_LOCK_INTERVAL_MS) return

@@ -12,6 +12,7 @@ import android.content.pm.ServiceInfo
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.PowerManager
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
@@ -55,6 +56,8 @@ class ZenSessionService : Service() {
                 endSession()
                 return
             }
+            callMonitor.poll()
+            player.setCallLive(ZenState.inCall)
             updateNotification(remaining)
             handler.postDelayed(this, TICK_INTERVAL_MS)
         }
@@ -64,7 +67,7 @@ class ZenSessionService : Service() {
         super.onCreate()
         store = SessionStore(this)
         player = AmbientPlayer(this)
-        callMonitor = CallMonitor(this)
+        callMonitor = CallMonitor(this, ::returnAfterCall)
         createChannel()
     }
 
@@ -131,10 +134,10 @@ class ZenSessionService : Service() {
     /**
      * Brings the Zen screen back every time the user unlocks during a session.
      *
-     * Leaving the Zen screen locks the phone, but unless screen pinning was
-     * active the task that comes forward after unlock is whatever the user
-     * escaped to - the launcher, Settings, another app. Without this the lock
-     * costs one PIN entry and then the session is effectively over.
+     * Leaving the Zen screen locks the phone, but the task that comes forward
+     * after unlock is whatever the user escaped to - the launcher, Settings,
+     * another app. Without this the lock costs one PIN entry and then the
+     * session is effectively over.
      *
      * USER_PRESENT cannot be declared in the manifest (implicit broadcast), so it
      * is registered here, for exactly the lifetime of a running session. The
@@ -147,12 +150,24 @@ class ZenSessionService : Service() {
             if (!store.isActive || ZenState.sessionEnding) return
             // Unlocking to take or make a call is allowed; the activity returns
             // on its own once the call ends.
-            if (ZenState.inCall) return
-            try {
-                startActivity(ZenLockActivity.intent(context))
-            } catch (e: RuntimeException) {
-                Log.w(TAG, "Could not bring lock screen back after unlock", e)
-            }
+            if (ZenState.inCall || CallMonitor.isCallLive(context)) return
+            bringLockScreenBack()
+        }
+    }
+
+    /** Answering leaves the Zen screen; hanging up may land on the caller's app or Home. */
+    private fun returnAfterCall() {
+        if (!store.isActive || ZenState.sessionEnding || ZenState.lockScreenVisible) return
+        // Screen off: unlocking brings it back instead.
+        if (getSystemService(PowerManager::class.java)?.isInteractive != true) return
+        bringLockScreenBack()
+    }
+
+    private fun bringLockScreenBack() {
+        try {
+            startActivity(ZenLockActivity.intent(this))
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "Could not bring the lock screen back", e)
         }
     }
 

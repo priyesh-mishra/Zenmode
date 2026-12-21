@@ -44,18 +44,35 @@ class AmbientPlayer(context: Context) {
 
     private val focusListener = AudioManager.OnAudioFocusChangeListener { change ->
         when (change) {
-            AudioManager.AUDIOFOCUS_GAIN -> targetVolume = FULL_GAIN
-            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> targetVolume = DUCKED_GAIN
+            AudioManager.AUDIOFOCUS_GAIN -> fadeTo(FULL_GAIN)
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> fadeTo(DUCKED_GAIN)
             // A ringing call lands here. Fall silent but keep playing, so resuming
             // after hang-up is a fade rather than a restart.
-            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> targetVolume = 0f
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> fadeTo(0f)
             AudioManager.AUDIOFOCUS_LOSS -> stop()
         }
     }
 
-    private val fader = object : Runnable {
+    /** Not every calling app takes audio focus, so a live call silences us directly. */
+    private var callLive = false
+
+    fun setCallLive(live: Boolean) {
+        if (callLive == live) return
+        callLive = live
+        fadeTo(targetVolume)
+    }
+
+    private fun fadeTo(volume: Float) {
+        targetVolume = volume
+        // The fader stops once it arrives, so every new target restarts it.
+        handler.removeCallbacks(fader)
+        handler.post(fader)
+    }
+
+    private val fader: Runnable = object : Runnable {
         override fun run() {
             val mp = player ?: return
+            val targetVolume = if (callLive) 0f else targetVolume
             currentVolume += (targetVolume - currentVolume) * FADE_STEP
             if (abs(targetVolume - currentVolume) < 0.001f) currentVolume = targetVolume
             val v = (soundGain * currentVolume).coerceIn(0f, 1f)

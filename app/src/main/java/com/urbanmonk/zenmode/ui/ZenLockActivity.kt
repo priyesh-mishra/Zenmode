@@ -73,6 +73,8 @@ import com.urbanmonk.zenmode.settings.AppLanguage
  */
 class ZenLockActivity : ComponentActivity() {
 
+    private val island3D = lazy { Island3D(this) }
+
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLanguage.wrap(newBase))
     }
@@ -85,9 +87,7 @@ class ZenLockActivity : ComponentActivity() {
 
     private var serviceStarted = false
 
-    // Whether we are between onResume and onPause. Re-pinning is only legal from a
-    // foreground activity, so a call that ends while we are paused must defer to
-    // onResume rather than re-pin from the call callback.
+    // Whether we are between onResume and onPause.
     private var resumed = false
 
     private val ticker = object : Runnable {
@@ -129,22 +129,21 @@ class ZenLockActivity : ComponentActivity() {
 
         remaining.value = store.remainingMillis
         val wallpaper = com.urbanmonk.zenmode.settings.ZenPrefs(this).wallpaper
-        setContent { LockScreen(remaining.value, wallpaper, onEndEarly = ::endEarly) }
+        setContent { LockScreen(remaining.value, wallpaper, island3D, onEndEarly = ::endEarly) }
     }
 
     override fun onResume() {
         super.onResume()
         resumed = true
 
-        // React to call state so pinning can be released while a call is live: a
-        // pinned task sits over the incoming-call screen, so without this the phone
-        // rings but there is no way to answer. Registered here (not onCreate) and
-        // cleared in onDestroy so it stays live across the pause a call causes.
-        ZenState.callStateListener = ::onCallStateChanged
+        ZenState.lockScreenVisible = true
 
-        // Screen pinning shows a system confirmation the first time and the
-        // unlock transition churns window focus. Both look identical to an escape
-        // attempt, so hold enforcement off briefly on every resume.
+        // No screen pinning (startLockTask): while a task is pinned Android blocks
+        // every notification's pop-up, sound and full-screen call, even with the
+        // screen off, so WhatsApp-style calls were lost without a trace.
+
+        // The unlock transition churns window focus, which looks identical to an
+        // escape attempt, so hold enforcement off briefly on every resume.
         ZenState.suppressFor(RESUME_GRACE_MS)
 
         // Start the service here rather than in onCreate: a mediaPlayback
@@ -158,87 +157,46 @@ class ZenLockActivity : ComponentActivity() {
             serviceStarted = ZenSessionService.start(this)
         }
 
-        // Not while a call is live: re-pinning now would put the task back on top
-        // of the in-call screen. onCallStateChanged re-pins once the call ends.
-        if (!ZenState.inCall) enterPinning()
         handler.post(ticker)
     }
 
     override fun onPause() {
         super.onPause()
         resumed = false
+        ZenState.lockScreenVisible = false
         handler.removeCallbacks(ticker)
-        enforcer.enforce("activity paused")
+        // Even in a grace period: Home pressed right after unlocking must still
+        // lock, so the check waits the grace out instead of being skipped.
+        checkSoon(maxOf(LEAVE_CHECK_MS, ZenState.suppressedMillis + 50L))
     }
 
     /**
-     * Called on the main thread when a call starts or ends. A pinned task draws
-     * over the incoming-call screen, so we drop pinning for the call and put it
-     * back afterwards - enforcement itself stands down separately via
-     * [ZenState.inCall].
+     * Lock, unless the user is back - or a call has started - a moment later.
+     * Answering an app call opens that app before the call itself registers, and
+     * with the phone on silent nothing gives it away until then.
      */
-    private fun onCallStateChanged(inCall: Boolean) {
+    private val lockCheck = Runnable {
+        if (!(resumed && hasWindowFocus())) enforcer.enforce("left the Zen screen")
+    }
+
+    private fun checkSoon(delay: Long) {
         if (ZenState.sessionEnding) return
-        if (inCall) {
-            exitPinning()
-        } else if (resumed) {
-            // Call ended without ever pausing us (declined, missed, rejected from
-            // the shade). If it did pause us, onResume re-pins on our way back.
-            enterPinning()
-        }
+        handler.removeCallbacks(lockCheck)
+        handler.postDelayed(lockCheck, delay)
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (!hasFocus) {
-            enforcer.enforce("window focus lost")
-        } else if (resumed && !ZenState.inCall && !ZenState.sessionEnding) {
-            // onResume can run before the task is actually in front (unlock
-            // transition, keyguard), where startLockTask() is refused. Gaining
-            // window focus is the reliable "we are on top now" signal, so retry.
-            enterPinning()
-        }
+        // Judged now, not at the check: a loss of focus we caused is not an escape.
+        if (!hasFocus && !ZenState.isSuppressed) checkSoon(LEAVE_CHECK_MS)
     }
 
     override fun onDestroy() {
-        if (ZenState.callStateListener == ::onCallStateChanged) {
-            ZenState.callStateListener = null
-        }
+        // Swiped away before the check ran.
+        if (handler.hasCallbacks(lockCheck)) enforcer.enforce("Zen screen closed")
         handler.removeCallbacksAndMessages(null)
         super.onDestroy()
-    }
-
-    /**
-     * Screen pinning is available to any app without Device Owner. It is
-     * user-exitable by design (long-press Back and Recents), which is what keeps
-     * the app on the right side of Play policy - it is a friction layer on top of
-     * lockNow(), not the primary mechanism.
-     */
-    private fun enterPinning() {
-        try {
-            val am = getSystemService(android.app.ActivityManager::class.java)
-            if (am?.lockTaskModeState == android.app.ActivityManager.LOCK_TASK_MODE_NONE) {
-                startLockTask()
-            }
-        } catch (e: RuntimeException) {
-            // Pinning can be unavailable (disabled in Settings, or an OEM policy),
-            // and the system throws IllegalArgumentException "Invalid task, not in
-            // foreground" when we are resumed but not yet the top task - e.g. while
-            // the keyguard is still up. Enforcement works without pinning, and
-            // onWindowFocusChanged retries once we really are in front.
-            Log.i(TAG, "Screen pinning unavailable", e)
-        }
-    }
-
-    private fun exitPinning() {
-        try {
-            val am = getSystemService(android.app.ActivityManager::class.java)
-            if (am?.lockTaskModeState != android.app.ActivityManager.LOCK_TASK_MODE_NONE) {
-                stopLockTask()
-            }
-        } catch (e: RuntimeException) {
-            Log.i(TAG, "stopLockTask failed", e)
-        }
+        if (island3D.isInitialized()) island3D.value.destroy()
     }
 
     /**
@@ -258,7 +216,6 @@ class ZenLockActivity : ComponentActivity() {
         ZenState.sessionEnding = true
         handler.removeCallbacksAndMessages(null)
         store.finish()
-        exitPinning()
         ZenSessionService.stop(this)
         ZenState.reset()
         finish()
@@ -267,6 +224,7 @@ class ZenLockActivity : ComponentActivity() {
     companion object {
         private const val TAG = "ZenLockActivity"
         private const val RESUME_GRACE_MS = 1_200L
+        private const val LEAVE_CHECK_MS = 900L
 
         fun intent(context: Context): Intent =
             Intent(context, ZenLockActivity::class.java)
@@ -278,6 +236,7 @@ class ZenLockActivity : ComponentActivity() {
 private fun LockScreen(
     remainingMillis: Long,
     wallpaper: com.urbanmonk.zenmode.ui.wallpaper.ZenWallpaper,
+    island3D: Lazy<Island3D>,
     onEndEarly: () -> Unit
 ) {
     var endPanelOpen by remember { mutableStateOf(false) }
@@ -290,7 +249,6 @@ private fun LockScreen(
         ) ?: com.urbanmonk.zenmode.session.Ranks.ladder.first()
     }
     var bodhiOpen by remember { mutableStateOf(false) }
-    var bodhiEverOpened by remember { mutableStateOf(false) }
     var bodhiIn by remember { mutableStateOf(0f) }
 
     // A soft drop shadow rather than a heavier scrim: it buys legibility over an
@@ -321,7 +279,6 @@ private fun LockScreen(
                 Spacer(Modifier.height(16.dp))
                 RankBadge(rank, size = 112.dp, modifier = Modifier.clip(androidx.compose.foundation.shape.CircleShape)
                     .then(if (can3d && !endPanelOpen) Modifier.clickable(onClickLabel = stringResource(R.string.visit_bodhi)) {
-                        bodhiEverOpened = true
                         bodhiOpen = true
                     } else Modifier))
                 Text(stringResource(R.string.app_name), color = Glass.accent, fontSize = 19.sp,
@@ -350,19 +307,14 @@ private fun LockScreen(
         }
 
         // The 3D engine is made on the first tap and then kept for the rest of
-        // the session, so closing the island never tears it down (see BodhiIsland).
-        if (bodhiEverOpened) {
-            val engine = io.github.sceneview.rememberEngine()
-            val modelLoader = io.github.sceneview.rememberModelLoader(engine)
-            if (bodhiOpen) {
-                BodhiIsland(
-                    rank,
-                    onClose = { bodhiOpen = false; bodhiIn = 0f },
-                    onProgress = { bodhiIn = it },
-                    engine = engine,
-                    modelLoader = modelLoader
-                )
-            }
+        // the session, so closing the island never tears it down (see Island3D).
+        if (bodhiOpen) {
+            BodhiIsland(
+                rank,
+                onClose = { bodhiOpen = false; bodhiIn = 0f },
+                onProgress = { bodhiIn = it },
+                island3D = island3D.value
+            )
         }
     }
 }

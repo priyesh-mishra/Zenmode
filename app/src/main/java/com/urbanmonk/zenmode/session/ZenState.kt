@@ -13,27 +13,13 @@ import android.os.SystemClock
  */
 object ZenState {
 
-    /** True between RINGING/OFFHOOK and IDLE. Enforcement stands down entirely. */
+    /** True while a phone or app call rings or runs. Enforcement stands down entirely. */
     @Volatile
     var inCall: Boolean = false
-        set(value) {
-            if (field == value) return
-            field = value
-            callStateListener?.invoke(value)
-        }
 
-    /**
-     * Notified each time [inCall] flips, on whatever thread set it - [CallMonitor]
-     * runs on the main thread, which is what the lock activity relies on.
-     *
-     * Standing enforcement down is not enough to let a call through: the lock
-     * activity also holds the task in screen pinning, and a pinned task draws over
-     * the incoming-call screen, so the phone rings but the Answer button never
-     * appears. The activity registers here to drop pinning for the duration of a
-     * call and restore it afterwards.
-     */
+    /** Whether the Zen screen is in front, so a finished call knows to bring it back. */
     @Volatile
-    var callStateListener: ((Boolean) -> Unit)? = null
+    var lockScreenVisible: Boolean = false
 
     /** Set while the session is being torn down, so teardown does not self-lock. */
     @Volatile
@@ -44,16 +30,18 @@ object ZenState {
 
     /**
      * Suppress enforcement briefly. Needed around moments where *we* cause the
-     * lock screen to lose focus - the screen-pinning confirmation dialog, the
-     * permission prompts during start-up, our own teardown - none of which are
-     * the user trying to escape.
+     * lock screen to lose focus - the permission prompts during start-up, our own
+     * teardown - none of which are the user trying to escape.
      */
     fun suppressFor(millis: Long) {
         suppressUntilElapsed = SystemClock.elapsedRealtime() + millis
     }
 
+    val suppressedMillis: Long
+        get() = (suppressUntilElapsed - SystemClock.elapsedRealtime()).coerceAtLeast(0L)
+
     val isSuppressed: Boolean
-        get() = SystemClock.elapsedRealtime() < suppressUntilElapsed
+        get() = suppressedMillis > 0L
 
     fun reset() {
         inCall = false

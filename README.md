@@ -33,11 +33,13 @@ The second is the important one. Third-party overlays draw beneath the status
 bar, so an overlay-based blocker cannot cover the shade. This app doesn't try:
 pulling the shade is treated as an exit attempt and answered with a screen lock.
 
-Screen pinning (`startLockTask()`) is layered on top. It works without Device
-Owner and suppresses Home and Recents at the system level.
+Screen pinning (`startLockTask()`) is deliberately not used. While a task is
+pinned, Android blocks every notification's pop-up, sound and full-screen call,
+even with the screen off, so WhatsApp-style calls vanished without a trace.
+`CallMonitor` recognises phone calls by telephony state, and app calls by the
+audio mode, a playing ringtone or Android's call system.
 
-Returning to the Zen screen after unlock is not automatic: without pinning, the
-task in front after the keyguard is whatever the user escaped to. So for the
+Returning to the Zen screen after unlock is not automatic: the task in front after the keyguard is whatever the user escaped to. So for the
 length of a session `ZenSessionService` listens for `ACTION_USER_PRESENT` and
 relaunches `ZenLockActivity` (skipped during calls). The receiver must be
 registered `RECEIVER_EXPORTED` — the broadcast comes from SystemUI's uid, so a
@@ -132,7 +134,7 @@ persisted countdown.
 ## Testing on the emulator
 
 More of this is testable on an emulator than expected — `lockNow()`, keyguard,
-screen pinning and simulated calls all behave correctly. Provision an AVD without
+and simulated calls all behave correctly. Provision an AVD without
 touching the UI:
 
 ```bash
@@ -149,25 +151,19 @@ Useful probes while a session runs:
 | What | Command |
 | --- | --- |
 | Did the screen lock? | `adb shell dumpsys power \| grep mWakefulness` |
-| Is pinning engaged? | `adb shell dumpsys activity activities \| grep mLockTaskModeState` |
 | Is the ambient track live? | `adb shell dumpsys audio \| grep -A2 AudioPlaybackConfiguration` |
 | Simulate a call | `adb emu gsm call 5551234567` then `adb emu gsm cancel 5551234567` |
-
-Note that pinning masks the `lockNow()` path: while `mLockTaskModeState=PINNED`
-the system swallows Home and the shade, so nothing reaches the enforcer. Run
-`adb shell am task lock stop` first to test the layer underneath.
 
 ## Testing checklist
 
 Verified on an Android 14 emulator:
 
-- Home with pinning off → `mWakefulness=Asleep`, keyguard shown
-- Home and shade expansion while pinned → both suppressed by the system
+- Home → `mWakefulness=Asleep`, keyguard shown
 - Clock moved forward 1 hour → session advanced only by real elapsed time
 - Incoming call → no lock even with the Zen activity backgrounded
 - Ambient `AudioTrack` reaches `state:started` with audio focus granted
 - Force-stop → enforcement stops, Settings stays reachable
-- Timer expiry → session inactive, service stopped, pinning released, audio stopped
+- Timer expiry → session inactive, service stopped, audio stopped
 - Sound preview in Settings plays and the choice persists
 - Live wallpaper renders on the lock screen
 

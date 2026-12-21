@@ -68,8 +68,6 @@ import io.github.sceneview.node.ModelNode
 import io.github.sceneview.node.Node
 import io.github.sceneview.rememberCameraManipulator
 import io.github.sceneview.rememberCameraNode
-import io.github.sceneview.rememberEngine
-import io.github.sceneview.rememberModelLoader
 import io.github.sceneview.rememberNodes
 import io.github.sceneview.rememberOnGestureListener
 import kotlin.math.PI
@@ -92,6 +90,8 @@ import kotlinx.coroutines.launch
  */
 class MeditateActivity : ComponentActivity() {
 
+    private val island3D = lazy { Island3D(this) }
+
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLanguage.wrap(newBase))
     }
@@ -103,7 +103,8 @@ class MeditateActivity : ComponentActivity() {
         setContent {
             var showPremium by remember { mutableStateOf(false) }
             BodhiIsland(rank, onClose = { finish(); overridePendingTransition(0, 0) },
-                blurWindowBehind = true, onPremium = { showPremium = true })
+                blurWindowBehind = true, onPremium = { showPremium = true },
+                island3D = island3D.value)
             if (showPremium) {
                 val billing = remember { RankProtectionBilling(this) }
                 DisposableEffect(billing) {
@@ -118,6 +119,11 @@ class MeditateActivity : ComponentActivity() {
                     })
             }
         }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        if (island3D.isInitialized()) island3D.value.destroy()
     }
 
     companion object {
@@ -443,11 +449,7 @@ fun BodhiIsland(
     blurWindowBehind: Boolean = false,
     onPremium: (() -> Unit)? = null,
     onProgress: (Float) -> Unit = {},
-    // A caller that adds and removes the island while its own screen stays open
-    // must own these: SceneView frees the engine before the models when they go
-    // with the island, and the model library then crashes.
-    engine: com.google.android.filament.Engine = rememberEngine(),
-    modelLoader: io.github.sceneview.loaders.ModelLoader = rememberModelLoader(engine)
+    island3D: Island3D
 ) {
     val context = LocalContext.current
     val prefs = remember { ZenPrefs(context) }
@@ -478,8 +480,7 @@ fun BodhiIsland(
             sounds = sounds,
             blurWindowBehind = blurWindowBehind,
             onProgress = onProgress,
-            engine = engine,
-            modelLoader = modelLoader
+            island3D = island3D
         )
     }
 }
@@ -498,9 +499,10 @@ private fun IslandView(
     sounds: IslandSounds,
     blurWindowBehind: Boolean,
     onProgress: (Float) -> Unit,
-    engine: com.google.android.filament.Engine,
-    modelLoader: io.github.sceneview.loaders.ModelLoader
+    island3D: Island3D
 ) {
+    val engine = island3D.engine
+    val modelLoader = island3D.modelLoader
     val isEarth = island == IslandChoice.STONE
     val isFire = island == IslandChoice.FIRE
     val seat = when (island) {
@@ -829,7 +831,13 @@ private fun IslandView(
 
     // Declared after the nodes, so it is disposed before them: from then on no
     // frame may touch a node that is about to be freed.
-    DisposableEffect(Unit) { onDispose { held.gone = true } }
+    var sceneView by remember { mutableStateOf<io.github.sceneview.SceneView?>(null) }
+    DisposableEffect(Unit) {
+        onDispose {
+            held.gone = true
+            sceneView?.let(island3D::removed)
+        }
+    }
 
     // 0 = sunk out of sight, 1 = floating in place. Rises on open, sinks on close.
     val appear = remember { Animatable(0f) }
@@ -876,6 +884,7 @@ private fun IslandView(
             cameraNode = cameraNode,
             cameraManipulator = manipulator,
             childNodes = nodes,
+            onViewCreated = { sceneView = this; island3D.shown(this) },
             onGestureListener = rememberOnGestureListener(onSingleTapConfirmed = { e, _ -> onTap(e) }),
             onFrame = { frameNanos ->
                 if (held.gone) return@Scene
