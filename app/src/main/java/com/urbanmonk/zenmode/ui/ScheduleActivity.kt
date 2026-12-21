@@ -193,7 +193,7 @@ private fun ScheduleScreen(onDone: () -> Unit) {
                 val shape = RoundedCornerShape(50)
                 Box(
                     modifier = Modifier.weight(1f).clip(shape)
-                        .background(if (selected) Glass.accent else Color.Transparent)
+                        .background(if (selected) Color(0xFFF4F6F8) else Color.Transparent)
                         .background(Glass.fill).border(1.dp, Glass.edge, shape)
                         .selectable(selected, role = Role.RadioButton) { repeat = option }
                         .heightIn(min = 48.dp).padding(horizontal = 6.dp, vertical = 8.dp),

@@ -96,10 +96,10 @@ private val foil = Brush.linearGradient(listOf(
     Color(0xFFE7B469), Color(0xFFFFEECC), Color(0xFFB5965D)
 ))
 private val shade = Brush.verticalGradient(listOf(
-    Color(0xEE0C1421), Color(0xAB101827), Color(0xFA080F19)
+    Color(0x660C1421), Color(0x40101827), Color(0x80080F19)
 ))
 private val cardTint = Brush.verticalGradient(listOf(
-    Color(0xF5081F22), Color(0x66032527), Color(0xFB062427), Color(0xFF062427)
+    Color(0xB3081F22), Color(0x40032527), Color(0xBF062427), Color(0xCC062427)
 ))
 
 @Composable
@@ -154,12 +154,12 @@ fun JourneyDialog(bestStreak: Int, onBuy: () -> Unit, onDismiss: () -> Unit) {
                         FoilPage(page, currentIndex) { replay = it }
                     }
                     IconButton(onClick = { go(index - 1) }, modifier = Modifier.align(Alignment.CenterStart)
-                        .background(Color(0xF0172536), CircleShape).border(1.dp, Glass.edgeStrong, CircleShape)) {
+                        .background(Color(0x5C172536), CircleShape).border(1.dp, Glass.edgeStrong, CircleShape)) {
                         Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.previous_rank),
                             tint = Glass.textPrimary)
                     }
                     IconButton(onClick = { go(index + 1) }, modifier = Modifier.align(Alignment.CenterEnd)
-                        .background(Color(0xF0172536), CircleShape).border(1.dp, Glass.edgeStrong, CircleShape)) {
+                        .background(Color(0x5C172536), CircleShape).border(1.dp, Glass.edgeStrong, CircleShape)) {
                         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.next_rank),
                             tint = Glass.textPrimary)
                     }
@@ -199,7 +199,7 @@ fun JourneyDialog(bestStreak: Int, onBuy: () -> Unit, onDismiss: () -> Unit) {
 private fun ChapterTabs(selected: Chapter, select: (Chapter) -> Unit) {
     val scale = LocalDensity.current.fontScale
     BoxWithConstraints(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp))
-        .background(Color(0xCB071019)).padding(4.dp)) {
+        .background(Color(0x5C071019)).padding(4.dp)) {
         val columns = if (maxWidth.value / scale >= 320f) 6 else 3
         Column(Modifier.selectableGroup()) {
             Chapter.entries.chunked(columns).forEach { group ->
@@ -209,7 +209,7 @@ private fun ChapterTabs(selected: Chapter, select: (Chapter) -> Unit) {
                         Column(
                             Modifier.weight(if (tab == Chapter.ULTIMATE && columns == 6) 1.3f else 1f)
                                 .clip(RoundedCornerShape(17.dp))
-                                .background(if (on) Color(0x35FFDC99) else Color.Transparent)
+                                .background(if (on) Color(0x30FFFFFF) else Color.Transparent)
                                 .selectable(on, role = Role.Tab) { select(tab) }
                                 .heightIn(min = 54.dp).padding(vertical = 6.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
@@ -235,8 +235,8 @@ private fun Tier(modifier: Modifier, index: Int, selected: Boolean, current: Int
     val rank = Chapter.rank(index)
     val shape = RoundedCornerShape(18.dp)
     Row(
-        modifier.clip(shape).background(if (selected) Color(0x26FFE0A6) else Color(0x18FFFFFF))
-            .border(1.dp, if (selected) Glass.accent.copy(alpha = .6f) else Color.Transparent, shape)
+        modifier.clip(shape).background(if (selected) Color(0x30FFFFFF) else Color(0x18FFFFFF))
+            .border(1.dp, if (selected) Color.White.copy(alpha = .6f) else Color.Transparent, shape)
             .selectable(selected, role = Role.Tab, onClick = select)
             .heightIn(min = 50.dp).padding(4.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center
@@ -249,7 +249,7 @@ private fun Tier(modifier: Modifier, index: Int, selected: Boolean, current: Int
             chapter == Chapter.ULTIMATE -> stringResource(chapter.label)
             else -> tierName(chapter, index)
         }
-        Text(label, color = if (selected) Glass.accent else Glass.textSecondary, fontSize = 13.sp)
+        Text(label, color = if (selected) Glass.textPrimary else Glass.textSecondary, fontSize = 13.sp)
     }
 }
 

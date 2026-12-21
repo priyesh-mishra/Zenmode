@@ -140,7 +140,7 @@ class MeditateActivity : ComponentActivity() {
  */
 private const val BLUR_RADIUS = 8
 private const val GROUP_SCALE = 2.4f
-private val GROUP_OFFSET = Float3(0.2f, -0.25f, -0.2f)
+private val GROUP_OFFSET = Float3(0.116f, -0.25f, -0.172f)
 /** Camera units moved per pixel of pinch / 10 (Filament's default is 0.01). */
 private const val PINCH_ZOOM_SPEED = 0.06f
 /** Closest and farthest a pinch takes the camera from the island's centre. */
@@ -161,10 +161,10 @@ private val ROCK_RADII = floatArrayOf(
 )
 private const val GROUND_REACTION_S = 5f
 private const val GROUND_SECTORS = 8
-/** Bodhi kneeling in prayer: how tall he stands on the stone, in group units. */
+/** Bodhi seated in prayer: how tall he sits on the stone, in group units. */
 private const val KNEELING_HEIGHT = 0.29f
-/** bodhi_praying.glb's kneeling height in its own units (Mixamo works in centimetres / 100). */
-private const val PRAYING_MODEL_HEIGHT = 0.0089f
+/** bodhi_praying.glb's seated height in its own units (feet at 0, crown at 1.9). */
+private const val PRAYING_MODEL_HEIGHT = 1.9f
 /** Turn Bodhi a little towards where the camera starts. */
 private const val BODHI_YAW = 20f
 /** Middle of the blossom canopy, for telling a tap on the tree from one on Bodhi. */
@@ -438,9 +438,9 @@ private fun IslandView(
             }
         } else held.treePivot = island.nodes.firstOrNull { it.name == "tree_pivot" }
 
-        // Kneeling in prayer, looping (Mixamo's "Kneeling In Prayer", trimmed to the
-        // held prayer by tools/bodhi3d/fix_prayer_arms.py), plus his tap reactions
-        // (tools/bodhi3d/add_reactions.py). Its breathing is in the animation.
+        // Seated cross-legged in prayer (Meshy, rigged in Blender): animation 0 is the
+        // breathing loop, then his tap reactions, a nod and a stare. The stare opens
+        // his eyes with a morph target in its own animation, so no code swaps anything.
         held.bodhi = model("bodhi_praying", KNEELING_HEIGHT / PRAYING_MODEL_HEIGHT).apply {
             position = seat
             rotation = Float3(0f, BODHI_YAW, 0f)
@@ -491,7 +491,7 @@ private fun IslandView(
     }
 
     // Bodhi reacts on his own skeleton: the prayer loop stops, one reaction plays
-    // (shrug, hand on heart or a nod, never the same twice running), and the prayer
+    // (a nod or a stare, never the same twice running), and the prayer
     // starts again from its first pose, which every reaction begins and ends in.
     fun react() {
         val bodhi = held.bodhi ?: return

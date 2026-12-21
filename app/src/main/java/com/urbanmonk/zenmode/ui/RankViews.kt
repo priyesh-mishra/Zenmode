@@ -83,7 +83,7 @@ fun RankCard(
             RankBadge(it ?: Ranks.ladder.first(), size = 112.dp, locked = it == null)
         }
         Column(
-            Modifier.clip(RoundedCornerShape(20.dp)).background(Color(0x99081420))
+            Modifier.clip(RoundedCornerShape(20.dp)).background(Color(0x5C081420))
                 .clickable(onClickLabel = stringResource(R.string.journey_title), onClick = onClick)
                 .padding(horizontal = 18.dp, vertical = 7.dp),
             horizontalAlignment = Alignment.CenterHorizontally

@@ -49,10 +49,10 @@ import com.urbanmonk.zenmode.ui.wallpaper.ZenBackground
 import com.urbanmonk.zenmode.ui.wallpaper.ZenWallpaper
 
 private val midnight = Brush.linearGradient(
-    listOf(Color(0xEE344956), Color(0xF216222F), Color(0xFC080E17))
+    listOf(Color(0x5C2A3B47), Color(0x5C16222F), Color(0x66080E17))
 )
-private val gold = Brush.verticalGradient(
-    listOf(Color(0xFFFFF7E4), Color(0xFFFFE3AB), Color(0xFFF1C67E))
+private val pearl = Brush.verticalGradient(
+    listOf(Color(0xFFFFFFFF), Color(0xFFF4F6F8), Color(0xFFE4E9EE))
 )
 
 @Composable
@@ -75,7 +75,7 @@ fun GoldAction(text: String, enabled: Boolean = true, compact: Boolean = false, 
     val size = if (compact) Modifier.heightIn(min = 48.dp) else Modifier.fillMaxWidth().heightIn(min = 52.dp)
     Box(
         size.clip(shape)
-            .background(if (enabled) gold else Glass.fill)
+            .background(if (enabled) pearl else Glass.fill)
             .border(1.dp, Glass.edgeStrong, shape)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 12.dp),
@@ -95,7 +95,7 @@ fun CloseAction(onClose: () -> Unit) {
 fun SecondaryAction(label: String, onClick: () -> Unit) {
     val shape = RoundedCornerShape(50)
     Box(
-        Modifier.heightIn(min = 48.dp).clip(shape).background(Color(0xC4102030))
+        Modifier.heightIn(min = 48.dp).clip(shape).background(Color(0x4D102030))
             .background(Glass.fill).border(1.dp, Glass.edge, shape)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 20.dp, vertical = 12.dp),
@@ -115,7 +115,7 @@ fun Crown(size: Dp = 24.dp, description: String? = null) {
 fun HomeTools(onPremium: () -> Unit, onSettings: () -> Unit) {
     val shape = RoundedCornerShape(50)
     Row(
-        Modifier.clip(shape).background(Color(0xB00B1A2B)).background(Glass.fill)
+        Modifier.clip(shape).background(Color(0x5C0B1A2B)).background(Glass.fill)
             .border(1.dp, Glass.edgeStrong, shape).padding(horizontal = 3.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
